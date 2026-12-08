@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lymco DV3000" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Lymco DV-3000MT · Diagnóstico de Fallas</title>
+  <style>
+    :root {
+      --bg-outer: #070a0d;
+      --bg-app: #0f1419;
+      --bg-card: #182028;
+      --bg-card-hover: #1f2933;
+      --bg-elevated: #222d38;
+      --border: #2a3642;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #84cc16;
+      --accent-soft: rgba(132, 204, 22, 0.14);
+      --accent-border: rgba(132, 204, 22, 0.38);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    /* Shell estilo app móvil */
+    .app-shell {
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 460px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Header sticky */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 1px 0 0;
+    }
+
+    .btn-loto {
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: var(--danger-soft);
+      color: #fca5a5;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-loto:active {
+      transform: scale(0.97);
+    }
+
+    /* Contenido principal */
+    .app-main {
+      flex: 1;
+      padding: 14px 14px calc(84px + var(--safe-bottom));
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buscador */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 11px 38px 11px 38px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-elevated);
+      border: none;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .search-clear.visible {
+      display: grid;
+      place-items: center;
+    }
+
+    /* Chips horizontales */
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Tarjetas de parámetros rápidos */
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Secciones */
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin: 14px 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tarjetas de síntomas / diagnóstico */
+    .fault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fault-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .fault-card:active {
+      transform: scale(0.99);
+      background: var(--bg-card-hover);
+    }
+
+    .fault-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-warn { background: var(--warn-soft); color: #fbbf24; }
+    .badge-danger { background: var(--danger-soft); color: #fca5a5; }
+    .badge-info { background: var(--info-soft); color: #7dd3fc; }
+
+    .fault-ref {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .fault-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--text-main);
+    }
+
+    .fault-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Bottom navigation */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15, 20, 25, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px calc(6px + var(--safe-bottom));
+      z-index: 40;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-install {
+      display: none;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .part-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .part-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .part-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .part-pages {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .part-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 5px;
+    }
+
+    .part-orig {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-bottom: 8px;
+    }
+
+    .part-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    .tab-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Sheet modal estilo app móvil */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      background: var(--bg-app);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      margin: 9px auto 4px;
+    }
+
+    .sheet-header {
+      padding: 8px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-close {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+    }
+
+    .alert-box {
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .alert-warn {
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .alert-info {
+      background: var(--info-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    /* Checklist interactivo */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      cursor: pointer;
+    }
+
+    .step-item.checked {
+      border-color: var(--accent-border);
+      background: rgba(132, 204, 22, 0.07);
+    }
+
+    .step-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .step-text {
+      font-size: 13.5px;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .step-item.checked .step-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f1419;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Tab Fluidos */
+    .oil-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .oil-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .oil-title {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .oil-cap {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .oil-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    .oil-kv span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .oil-spec {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    /* Tab PM progreso */
+    .progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    /* Tabla compacta móvil */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 700;
+      position: sticky;
+      left: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bitácora */
+    .log-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-form input, .log-form textarea, .log-form select {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .log-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-dim);
+      font-size: 13.5px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      color: var(--text-main);
+      text-decoration: none;
+      margin-bottom: 8px;
+    }
+
+    .link-card small {
+      display: block;
+      color: var(--text-dim);
+      font-size: 11.5px;
+    }
+
+    /* Visor de planos a pantalla completa con zoom táctil */
+    .plan-viewer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #05070a;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+    }
+
+    .plan-viewer-backdrop.open {
+      display: flex;
+    }
+
+    .pv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(15, 20, 25, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pv-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pv-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pv-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pv-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #0b0f14;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+
+    .pv-stage:active {
+      cursor: grabbing;
+    }
+
+    .pv-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      will-change: transform;
+      background: #fff;
+      border-radius: 4px;
+    }
+
+    .pv-loading {
+      position: absolute;
+      color: var(--text-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .pv-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 12px calc(9px + var(--safe-bottom));
+      background: rgba(15, 20, 25, 0.96);
+      border-top: 1px solid var(--border);
+    }
+
+    .pv-zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pv-zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">DV3K</div>
+          <div>
+            <h1 class="brand-title">Lymco DV-3000MT</h1>
+            <p class="brand-sub">Vertical Turning Center · SN A001-0072</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-install" id="installPwaBtn" type="button" title="Instalar app en dispositivo">
+            ⬇ Instalar
+          </button>
+          <button class="btn-loto" id="openLotoBtn" type="button" title="Seguridad y Bloqueo">
+            <span>⚠</span> LOTO
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="app-main">
+      <!-- TAB 1: DIAGNÓSTICO -->
+      <section class="tab-panel active" id="tab-diag">
+        <div class="quick-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Aire mín.</div>
+            <div class="metric-val">&gt; 6 bar</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Bomba guías</div>
+            <div class="metric-val">&ge; 4 cc/ciclo</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Nivelación</div>
+            <div class="metric-val">&le; 0.04 mm</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="diagSearch" placeholder="Buscar síntoma: ej. presión, ATC, ruido, alarma..." />
+          <button class="search-clear" id="diagClear" type="button" aria-label="Limpiar">×</button>
+        </div>
+
+        <div class="chips-scroll" id="diagCategories"></div>
+
+        <div class="section-title">
+          <span>Guías de diagnóstico</span>
+          <span id="diagCount"></span>
+        </div>
+
+        <div class="fault-list" id="faultList"></div>
+      </section>
+
+      <!-- TAB REPUESTOS / DESPIECE -->
+      <section class="tab-panel" id="tab-parts">
+        <div class="alert-box alert-info" style="margin-bottom:10px;">
+          <strong>Índice completo (125 conjuntos):</strong> Busca por palabra en español, código de parte (ej. <code>DV3000ND</code>) o página (<code>P.062</code>). Fuente: <em>Parts List 10603V1.2</em>.
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="partsSearch" placeholder="Buscar repuesto, código (DV3000...) o P.062..." />
+          <button class="search-clear" id="partsClear" type="button" aria-label="Limpiar">×</button>
+        </div>
+
+        <div class="chips-scroll" id="partsSubsystems"></div>
+
+        <div class="section-title">
+          <span>Conjuntos del despiece</span>
+          <span id="partsCount">125 conjuntos</span>
+        </div>
+
+        <div id="partsList"></div>
+      </section>
+
+      <!-- TAB 2: FLUIDOS Y ACEITES -->
+      <section class="tab-panel" id="tab-oils">
+        <div class="search-box">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="oilSearch" placeholder="Filtrar punto o aceite: ej. Mobil, ISO VG46, ATC..." />
+          <button class="search-clear" id="oilClear" type="button" aria-label="Limpiar">×</button>
+        </div>
+
+        <div class="chips-scroll">
+          <button class="chip active" data-oil-view="points" type="button">Tabla de puntos (6.7)</button>
+          <button class="chip" data-oil-view="equiv" type="button">Equivalencias (C-12)</button>
+          <button class="chip" data-oil-view="cutting" type="button">Aceite de corte (C-13)</button>
+        </div>
+
+        <div id="oilsContent"></div>
+      </section>
+
+      <!-- TAB 3: CHECKLISTS PM -->
+      <section class="tab-panel" id="tab-pm">
+        <div class="chips-scroll" id="pmPeriods"></div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <strong id="pmProgressLabel">0 / 0 completados</strong>
+            <button class="btn btn-sm" id="pmResetBtn" type="button">Reiniciar lista</button>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="pmProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="step-list" id="pmChecklist"></div>
+      </section>
+
+      <!-- TAB 4: TALLER (GEOMETRÍA, BITÁCORA Y MANUALES) -->
+      <section class="tab-panel" id="tab-workshop">
+        <div class="chips-scroll">
+          <button class="chip active" data-ws-view="log" type="button">Bitácora de fallas</button>
+          <button class="chip" data-ws-view="geom" type="button">Nivelación y montaje</button>
+          <button class="chip" data-ws-view="docs" type="button">Manuales PDF</button>
+        </div>
+
+        <div id="workshopContent"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="diag" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span>Diagnóstico</span>
+      </button>
+      <button class="tab-btn" data-tab="parts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Despiece</span>
+      </button>
+      <button class="tab-btn" data-tab="oils" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+        <span>Fluidos</span>
+      </button>
+      <button class="tab-btn" data-tab="pm" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Rutinas PM</span>
+      </button>
+      <button class="tab-btn" data-tab="workshop" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Taller</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sheet modal de detalle -->
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div id="sheetBadges" style="margin-bottom: 5px;"></div>
+          <h2 id="sheetTitle" style="margin:0; font-size:17px;"></h2>
+        </div>
+        <button class="sheet-close" id="sheetClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+
+  <!-- Visor de planos con zoom y rotación -->
+  <div class="plan-viewer-backdrop" id="planViewer" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <div class="pv-header">
+      <div class="pv-meta">
+        <div class="pv-code" id="pvCode"></div>
+        <div class="pv-title" id="pvTitle"></div>
+      </div>
+      <button class="sheet-close" id="pvCloseBtn" type="button" aria-label="Cerrar visor">×</button>
+    </div>
+    <div class="pv-stage" id="pvStage">
+      <span class="pv-loading" id="pvLoading">Cargando plano...</span>
+      <img id="pvImg" alt="Plano de despiece" />
+    </div>
+    <div class="pv-controls">
+      <div class="pv-zoom-group">
+        <button class="btn btn-sm" id="pvZoomOut" type="button">−</button>
+        <span class="pv-zoom-label" id="pvZoomLabel">100%</span>
+        <button class="btn btn-sm" id="pvZoomIn" type="button">+</button>
+        <button class="btn btn-sm" id="pvReset" type="button">1:1</button>
+      </div>
+      <div class="pv-zoom-group">
+        <button class="btn btn-sm" id="pvRotate" type="button">⟳ 90°</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATOS EXTRAÍDOS DEL MANUAL DE MANTENIMIENTO Y ENSABLAJE LYMCO DV-3000MT
+    // =========================================================================
+
+    const FAULT_GUIDES = [
+      {
+        id: "air-pressure",
+        category: "Neumática",
+        severity: "warn",
+        severityLabel: "Revisión rápida",
+        ref: "Mant. 6.1 / 6.2 / 6.7",
+        title: "Presión de aire baja o humedad en línea neumática",
+        desc: "Presión por debajo de 6 bar (6 kg/cm²), presencia de agua en filtros o fallo en soplado de aire del husillo.",
+        alertType: "warn",
+        alertText: "Mantener siempre la presión por encima de 6 bar (6 kg/cm²). Verificar fugas de aire antes de operar.",
+        specs: [
+          "Presión mínima: > 6 bar (6 kg/cm²)",
+          "Regulador de aire: 0.1 L — ISO VG10 / SAE 10 (Mobil Velocite No.6, Shell Tellus C10, Castrol Hyspin AWS 10)"
+        ],
+        steps: [
+          "Verificar en el manómetro que el ajuste del filtro de aire supere los 6 bar (6 kg/cm²).",
+          "Revisar el nivel del filtro de aire principal y drenar el agua acumulada (6.1-1).",
+          "Drenar el agua del filtro de aire del conjunto de tres puntos (three point assembly) (6.1-12).",
+          "Revisar el nivel de aceite del regulador de aire (0.1 L) y completar hasta el límite superior del visor si es necesario.",
+          "Inspeccionar mangueras/tubos de aire externos en busca de daños, deterioro o fugas (6.1-6 / 6.2-4).",
+          "Comprobar el soplado de aire en el cabezal del husillo presionando el botón de desamarre SIN herramienta colocada (6.1-7)."
+        ],
+        escalation: "Si la presión cae con el compresor estable, inspeccionar fugas en cilindros neumáticos o regulador."
+      },
+      {
+        id: "lube-alarm",
+        category: "Lubricación",
+        severity: "danger",
+        severityLabel: "Alarma / Crítico",
+        ref: "Mant. 6.4 / 6.5 / 6.7 / C-14",
+        title: "Alarma de unidad de lubricación automática o guías secas",
+        desc: "Suena el buzzer de la unidad de lubricación (20 L), falta película de aceite en guías X/Y/Z o caudal incorrecto.",
+        alertType: "danger",
+        alertText: "Usar únicamente el lubricante indicado para guías (Mobil Vactra 2, Shell 68, Tonna 68). No se permiten sustitutos (C-14).",
+        specs: [
+          "Tanque lubricación automática: 20 Litros",
+          "Caudal de bomba: 3~6 cc/ciclo (NO ajustar por debajo de 4 cc/ciclo)",
+          "Aceite: Mobil Vactra 2 / Shell 68 / Tonna 68"
+        ],
+        steps: [
+          "Si el nivel está bajo el límite inferior, abrir la tapa (4) y rellenar por encima del límite superior evitando que caigan materiales extraños (C-14).",
+          "Verificar que la bomba no esté ajustada a menos de 4 cc/ciclo (rango 3~6 cc/ciclo).",
+          "Retirar cubierta de cada eje si es necesario para inspeccionar lubricación real en guías (slide-way) y husillos de bolas (ballscrews) (C-14 / 6.5-15).",
+          "Limpiar el filtro de aceite de la bomba de lubricación y el tanque (cada 3 meses / 6 meses según C-8 y C-14).",
+          "Revisar los limpiadores/rascadores de guías (slide way wipers) de cada eje (6.5-3) y las juntas/uniones del sistema (6.6-2)."
+        ],
+        escalation: "Si la bomba funciona pero no llega aceite a un eje X/Y/Z, revisar obstrucciones en tuberías/distribuidores o limpiar de inmediato."
+      },
+      {
+        id: "spindle-drawbar",
+        category: "Husillo",
+        severity: "danger",
+        severityLabel: "Crítico",
+        ref: "Mant. 6.1 / 6.2 / 6.5 / 6.7",
+        title: "Ruido en husillo, fallo de amarre/desamarre o temperatura",
+        desc: "Ruido anormal a distintas velocidades, traba en tool draw bar, o alertas en enfriadores de aceite 1# / 2#.",
+        alertType: "warn",
+        alertText: "Para comprobar el soplado de aire en el cabezal del husillo, presionar el botón de desamarre SIN herramienta instalada.",
+        specs: [
+          "1# Spindle oil cooler: 300 L (ISO VG46 / SAE 20) — cambio cada 2000 h",
+          "2# Spindle oil cooler: 18 L (ISO VG46 / SAE 20) — cambio cada 2000 h",
+          "Aceites: Mobil DTE 25, Shell Tellus 46, Esso Nuto H46, AWS 46"
+        ],
+        steps: [
+          "Verificar el nivel diario de aceite en el lubricador de husillo y en los enfriadores 1# (300 L) y 2# (18 L) (6.1-3 / 6.7).",
+          "Escuchar el ruido del husillo a distintas velocidades para confirmar si es normal o anómalo (6.2-1).",
+          "Limpiar la herramienta, el cono/mango (tool shank) y el tirante (pull stud) (6.1-10).",
+          "Comprobar que la operación de amarre/desamarre (clamping/unclamping) del tool draw bar sea suave (6.2-8).",
+          "Inspeccionar la fuerza de tracción (pulling force) en el tool draw bar (6.5-11)."
+        ],
+        escalation: "Si persiste ruido metálico o pérdida de fuerza de tracción, detener operación y contactar servicio autorizado."
+      },
+      {
+        id: "atc-fault",
+        category: "ATC",
+        severity: "warn",
+        severityLabel: "Operativo",
+        ref: "Mant. 6.1-6.5 / 6.7 / Ens. Pág. 11",
+        title: "Falla o ruido en cambiador automático de herramientas (ATC)",
+        desc: "Ruido anormal durante la rotación del ATC, trabas en pots o falla de cilindro / límite de carrera.",
+        alertType: "info",
+        alertText: "En instalación inicial, no atornillar el almacén ATC al piso hasta verificar toda la geometría de la máquina (Ens. Pág. 11).",
+        specs: [
+          "Mecanismo ATC: 2 Litros — Mobil 632",
+          "Revisión de nivel cada 90 días / cambio cada 2700 horas"
+        ],
+        steps: [
+          "Limpiar el brazo cambiador de herramientas (6.1-9) y los alojamientos (pots) del almacén (6.3-2).",
+          "Verificar el ruido del ATC durante la rotación (6.2-3).",
+          "Inspeccionar los interruptores de límite (limit switches) del ATC, sensores de proximidad y dogs (6.1-11 / 6.5-10).",
+          "Inspeccionar la acción del cilindro del ATC (6.5-12).",
+          "Verificar el nivel de aceite del mecanismo ATC (2 L de Mobil 632) hasta el límite superior del visor (6.7-3)."
+        ],
+        escalation: "No mover ni modificar los limit switches o dogs de seguridad del ATC."
+      },
+      {
+        id: "safety-interlock",
+        category: "Eléctrico / Seguridad",
+        severity: "danger",
+        severityLabel: "Seguridad",
+        ref: "Mant. 1.1 / 1.2 / C-4 / C-5 / 6.1",
+        title: "Bloqueo de puerta, interlocks, fallo eléctrico o corte de energía",
+        desc: "Puerta o cerramiento no bloquea correctamente, fallo en relés, sobretemperatura en gabinete o corte de luz.",
+        alertType: "danger",
+        alertText: "NUNCA puentear fusibles/disyuntores ni alterar interlocks o límites de carrera. Apagar disyuntor principal antes de intervenir.",
+        specs: [
+          "Bloqueo de seguridad D4NL-1DFA-B SAFETY: abrir girando llave/destornillador en sentido horario (CW)",
+          "Temp. almacenamiento equipo eléctrico: -25 °C a 55 °C (máx. +70 °C por <= 24 h)"
+        ],
+        steps: [
+          "Ante un corte de energía (power failure), apagar inmediatamente el disyuntor principal (1.2).",
+          "Verificar bloqueos de seguridad en el cerramiento completo, puerta y equipo eléctrico; si no bloquean bien, avisar a mantenimiento eléctrico (6.1-5).",
+          "Limpiar el filtro de aire del intercambiador de calor o ventilador del gabinete eléctrico (6.2-10).",
+          "Con el circuito principal APAGADO, limpiar componentes internos del gabinete e inspeccionar relés de contacto (6.5-4 / 6.5-9).",
+          "Antes de reemplazar un fusible, apagar la máquina y confirmar especificación exacta (1.2).",
+          "Si es inevitable ajustar parámetros eléctricos, registrar primero los valores originales para poder restaurarlos (1.2)."
+        ],
+        escalation: "Si un interruptor de límite o enclavamiento está dañado, no operar la máquina sin cubiertas ni reemplazar con piezas no especificadas."
+      },
+      {
+        id: "coolant-hydraulic",
+        category: "Refrigerante / Hidráulica",
+        severity: "warn",
+        severityLabel: "Fluidos",
+        ref: "Mant. 6.1 / 6.2 / 6.5 / 6.7 / C-13",
+        title: "Problemas de refrigerante (Coolant / CTS) o sistema hidráulico",
+        desc: "Bajo caudal de refrigerante, espuma/mal olor, bomba detenida o nivel hidráulico bajo.",
+        alertType: "info",
+        alertText: "El indicador de nivel del tanque de refrigerante está calibrado para lectura 'durante operación de la máquina' (6.1-4).",
+        specs: [
+          "Cutting Coolant: 900 L | Unidad C.T.S: 900 L",
+          "Tanque hidráulico: 265 L (ISO VG46 / SAE 20) — cambio cada 2500 h"
+        ],
+        steps: [
+          "Comprobar que el motor de refrigerante esté encendido y girando correctamente (6.2-9 / 6.5-2).",
+          "Revisar el nivel del tanque de refrigerante (durante operación) y añadir en la proporción marcada en el tanque (6.1-4).",
+          "Revisar la unidad C.T.S (900 L) y el tanque hidráulico (265 L) diariamente llenando al límite superior del visor (6.7).",
+          "Verificar fugas de fluido alrededor de la máquina y mangueras (6.1-6).",
+          "Comprobar pH (8.5–9.2 según tipo) y dilución de aceite de corte si hay degradación o espuma (C-13)."
+        ],
+        escalation: "Para cambios de aceite hidráulico (2500 h), respetar ISO VG46 (Mobil DTE 25, Shell Tellus 46, Castrol Hyspin AWS 46)."
+      },
+      {
+        id: "geometry-axes",
+        category: "Geometría / Ejes",
+        severity: "info",
+        severityLabel: "Precisión",
+        ref: "Mant. 6.2 / 6.4 / 6.5 / Ens. Pág. 2-7",
+        title: "Desviación geométrica, ruido en ejes/ballscrews o contrapesos",
+        desc: "Pérdida de precisión, holgura (backlash), ruido en ballscrews o desgaste en cadena de contrapeso.",
+        alertType: "danger",
+        alertText: "La inspección de backlash (6.5-6) debe hacerla SOLO el distribuidor. El montaje/ajuste de crossrail (Pág. 7) requiere capacitación en fábrica. Al cambiar cadena de contrapeso, sostener el contrapeso para evitar caída y daño severo (6.4).",
+        specs: [
+          "Nivelación base/mesa (G/H): error combinado <= 0.04 mm (escala 0.02)",
+          "Paralelismo columnas eje X: <= 0.04 mm combinado",
+          "Paralelismo y rectitud eje Y: <= 0.04 mm combinado"
+        ],
+        steps: [
+          "Escuchar ruido de los husillos de bolas (ballscrews) a distintas velocidades (6.2-2) y verificar servomotores de ejes (6.5-2).",
+          "Inspeccionar la cadena de soporte de contrapesos (cada 3 meses) por roturas o daños; si está bien, engrasar con brocha (6.4-2/3).",
+          "Inspeccionar el eslabón de contrapesos y añadir aceite (6.5-14).",
+          "Inspeccionar y ajustar la regleta cónica (taper gip) de las guías (6.5-13).",
+          "Verificar nivelación de la mesa con dos niveles perpendiculares (<= 0.04 mm combinado) y columnas en ejes X e Y (<= 0.04 mm) (Ens. Pág. 3-5)."
+        ],
+        escalation: "Si se detecta holgura (backlash) o desalineación de crossrail, contactar directamente al distribuidor/fábrica."
+      }
+    ];
+
+    const OIL_POINTS = [
+      {
+        id: 1,
+        point: "Air regulator",
+        period: "Todos los días",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "0.1 Litros",
+        spec: "ISO VG10 / SAE 10: Mobil Velocite Oil No.6, Shell Tellus Oil C10, Castrol Hyspin AWS 10",
+        change: "Suplemento por consumo"
+      },
+      {
+        id: 2,
+        point: "2# Spindle oil cooler",
+        period: "Todos los días",
+        method: "Después de la operación de reemplazo",
+        capacity: "18 Litros",
+        spec: "ISO VG46 / SAE 20: Mobil DTE 25, Shell Tellus 46, Esso Nuto (Unto) H46, AWS 46",
+        change: "2000 Horas"
+      },
+      {
+        id: 3,
+        point: "ATC Mechanism",
+        period: "Cada 90 días",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "2 Litros",
+        spec: "Mobil 632",
+        change: "2700 Horas"
+      },
+      {
+        id: 4,
+        point: "Automatic lubricating unit",
+        period: "Cuando suena el buzzer de alarma",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "20 Litros",
+        spec: "Mobil Vactra 2, Shell 68, Tonna (Tonnat) 68",
+        change: "Suplemento por consumo"
+      },
+      {
+        id: 5,
+        point: "Cutting Coolant",
+        period: "Según necesidad",
+        method: "Usar aceite de corte específico según material (acero, cobre, aleaciones, etc.)",
+        capacity: "900 Litros",
+        spec: "Mobil MET735 o MET 457, Shell Galia D o Macron 32, Esso DRT45 o DRT44, Castrol Hysol GS / Soluble Oil",
+        change: "Según uso del cliente"
+      },
+      {
+        id: 6,
+        point: "Hydraulic tank",
+        period: "Todos los días",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "265 Litros",
+        spec: "ISO VG46 / SAE 20: Mobil DTE 25, Shell Tellus 46, Esso Nuto (Unto) H46, Castrol Hyspin AWS 46",
+        change: "2500 Horas"
+      },
+      {
+        id: 7,
+        point: "C.T.S unit",
+        period: "Todos los días",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "900 Litros",
+        spec: "Soluble Oil",
+        change: "Según uso del cliente"
+      },
+      {
+        id: 8,
+        point: "1# Spindle oil cooler",
+        period: "Todos los días",
+        method: "Llenar hasta el límite superior del indicador de aceite",
+        capacity: "300 Litros",
+        spec: "ISO VG46 / SAE 20: Mobil DTE 25, Shell Tellus 46, Esso Nuto (Unto) H46, AWS 46",
+        change: "2000 Horas"
+      }
+    ];
+
+    const OIL_EQUIV = [
+      ["FC10", "VELOCITE No.6", "TELLUS C10", "SPINESSO 10", "SPINDURAL 10", "ENERGOL HP10", "SOLNUS 55"],
+      ["FC20", "DTE OIL LIGHT", "TELLUS 32", "TERESSO 32", "RABDO 32", "ENERGOL HP32", "SUNV916"],
+      ["HM32", "DTE 24", "TELLUS 32", "NUTO H32", "RANDO HD32", "ENERGOL HLP32", "SUNVIS F"],
+      ["HG32", "VACUOLINE 1405", "TONNA T32", "FEBIS K32", "—", "ENERGOL GHL 32", "SUN LUBEWAY"],
+      ["HM46", "DTE 25", "TELLUS 46", "NUTO H46", "RANDO HD46", "ENERGOL HLP46", "SUNVIS 821WR"],
+      ["HM68", "DTE 26", "TELLUS 68", "NUTO H68", "RANDO HD68", "ENERGOL HLP68", "SUNVIS 831WR"],
+      ["HG68", "VACUOLINE 1409", "TONNA T68", "FEBIS K68", "WAY LUBRICANT 68", "ENERGOL HHL68", "SUN LUBWAY 1754"],
+      ["G68", "VACTRA No.2", "TONNA T68", "FEBIS K68", "WAY LUBRICANT 68", "MACCURAT 68", "SUN LUBEWAY 80"],
+      ["CB150", "DTE OIL EXTRA HEAVY", "TELLUS C150", "TERESSO 150", "RANDO OIL 150", "ENERGOL GR-XP 150", "SUNVIS 975"],
+      ["G220", "VACTRA No.4", "TONNA T220", "FEBIS K220", "WAY LUBRICANT 220", "MACCURAT 220", "SUN LUBEWAY 90"],
+      ["CC320", "MOBILUX 632", "OMALA 320", "SPARTAN EP320", "MEROPA 320", "ENERGOL GR-XP 320", "SUNEP 1090"],
+      ["XM2", "MOBILUX 2", "ALVANIA GREASE EP2", "BEACON 2", "MULTIFAK EP2", "ENER-GREASE LS2", "PRESTIGE 42 GREASE"],
+      ["XMP0", "MOBILUX", "ALVANIA GREASE EPR0", "BEACON EP0", "MULTIFAK EP0", "ENER-GREASE MM-EP0", "PRESTIGE 740EP GREASE"]
+    ];
+
+    const CUTTING_OIL_REF = [
+      { attr: "Mineral agua/aceite", ph: "8.5", ratio: "10-50", desc: "Corte medio-ligero en fundición y aluminio; mezcla blanca estable, baja formación de espuma." },
+      { attr: "Semi-compuesto", ph: "9.1", ratio: "10-20", desc: "Acero y fundición corte medio-ligero; sin olor irritante, anticorrosivo y fácil de limpiar." },
+      { attr: "Semi-compuesto", ph: "9.1", ratio: "10-30", desc: "Acero y fundición corte medio-ligero; antihongos, resistente a descomposición, fácil limpieza." },
+      { attr: "Semi-compuesto", ph: "9.2", ratio: "10-30", desc: "Acero general, hierro y aleación de aluminio; resistente a descomposición." },
+      { attr: "Semi-compuesto", ph: "9.2", ratio: "10-20", desc: "Acero general, hierro y aleación de aluminio; alta capacidad de corte." }
+    ];
+
+    const PM_LISTS = {
+      daily: {
+        label: "Diario (6.1)",
+        items: [
+          "Revisar nivel de filtro de aire y drenar agua.",
+          "Verificar presión de aire y mantenerla por encima de 6 bar (6 kg/cm²).",
+          "Revisar nivel de aceite de guías (sideway), conjunto de tres puntos y lubricación del husillo.",
+          "Revisar nivel de refrigerante (indicador válido durante operación) y añadir en proporción adecuada.",
+          "Verificar bloqueos de seguridad en cerramiento completo, puerta y equipo eléctrico.",
+          "Revisar fugas de fluido o aire y mantener limpio el entorno de la máquina.",
+          "Comprobar soplado de aire en cabezal del husillo presionando botón de desamarre SIN herramienta.",
+          "Limpiar mesa de trabajo y cubierta de seguridad con aceite de motor.",
+          "Limpiar el brazo cambiador de herramientas.",
+          "Limpiar herramienta, cono (tool shank) y tirante (pull stud).",
+          "Limpiar interruptores de límite, sensores de proximidad y levas/dogs.",
+          "Drenar agua del filtro de aire del conjunto de tres puntos.",
+          "Limpiar el entorno alrededor de la máquina.",
+          "Limpiar virutas usando guantes de seguridad."
+        ]
+      },
+      weekly: {
+        label: "Semanal (6.2)",
+        items: [
+          "Verificar ruido del husillo a distintas velocidades.",
+          "Verificar ruido de husillos de bolas (ballscrews) a distintas velocidades.",
+          "Verificar ruido del ATC durante la rotación.",
+          "Inspeccionar cables eléctricos externos y tubos de aire por daño o deterioro.",
+          "Verificar que las etiquetas de advertencia estén limpias y presentes.",
+          "Revisar estado normal de la cubierta de seguridad.",
+          "Comprobar ajuste de presión del filtro de aire (> 6 bar / kg/cm²).",
+          "Comprobar suavidad de amarre/desamarre en el tool draw bar.",
+          "Verificar que el motor de refrigerante esté encendido y girando.",
+          "Limpiar filtro de aire del intercambiador de calor o ventilador del gabinete eléctrico."
+        ]
+      },
+      monthly: {
+        label: "Mensual (6.3)",
+        items: [
+          "Verificar estado de lubricación en guías (slideway) de ejes X, Y, Z.",
+          "Revisar y limpiar los alojamientos (pots) del almacén de herramientas.",
+          "Revisar interruptores de límite, sensores de proximidad y dogs.",
+          "Revisar y limpiar todas las etiquetas de la máquina."
+        ]
+      },
+      quarterly: {
+        label: "3 Meses (6.4)",
+        items: [
+          "Limpiar filtro de aceite de la bomba de lubricación y el tanque de aceite.",
+          "Inspeccionar cadena de soporte de contrapesos por rotura o daño.",
+          "Cambiar cadena si es necesario (sosteniendo bien el contrapeso) o aplicar grasa con brocha."
+        ]
+      },
+      halfyearly: {
+        label: "6 Meses (6.5)",
+        items: [
+          "Cambiar aceite de lubricación en guías, sistema neumático y cabezal del husillo según etiquetas.",
+          "Revisar servomotores de ejes, motor de husillo, bomba de refrigerante y motor de extractor de virutas.",
+          "Revisar limpiadores/rascadores de guías (slide way wipers) de ejes.",
+          "Limpiar partes eléctricas en gabinete eléctrico (con circuito principal apagado).",
+          "Inspeccionar y ajustar nivelación de la máquina según manual.",
+          "Inspeccionar holgura (backlash) de cada eje (SOLO por distribuidor/dealer).",
+          "Limpiar el tanque de lubricación (y filtro 5 del tanque según C-14).",
+          "Inspeccionar ruido de motores en marcha y verificar valor.",
+          "Inspeccionar relés de contacto internos de la caja eléctrica.",
+          "Inspeccionar interruptores de límite de cada eje y del ATC.",
+          "Inspeccionar fuerza de tracción en el tool draw bar.",
+          "Inspeccionar la acción del cilindro del ATC.",
+          "Inspeccionar y ajustar la regleta cónica (taper gip) de las guías.",
+          "Inspeccionar eslabón del contrapeso y añadir aceite.",
+          "Inspeccionar lubricación de guía y ballscrew de cada eje; limpiar de inmediato si es anormal."
+        ]
+      },
+      yearly: {
+        label: "Anual (6.6)",
+        items: [
+          "Verificar la precisión general de la máquina.",
+          "Verificar las juntas/uniones del sistema de lubricación."
+        ]
+      }
+    };
+
+    const ASSEMBLY_SPECS = [
+      { step: "General", desc: "Verificar coincidencia de pasadores (shot pin) en cada unión y mantener nivelación en cada paso." },
+      { step: "1. Base y mesa", desc: "Dos niveles perpendiculares en el centro de la mesa; ajustar perno G hasta error combinado <= 0.04 mm (escala 0.02). Luego fijar perno H del crossrail." },
+      { step: "2. Columnas (Eje X)", desc: "Dos niveles magnéticos en caras exteriores (izq./der.) de columnas; tolerancia combinada de paralelismo: 0.04 mm." },
+      { step: "3. Columnas (Eje Y)", desc: "Dos niveles magnéticos cuadrados en caras frontales; paralelismo y rectitud dentro de 0.04 mm combinados." },
+      { step: "4. Conector columnas", desc: "Fijar pernos en ambos lados e instalar regletas (gib) en secuencia 1 y 2." },
+      { step: "5. Crossrail", desc: "Solo personal capacitado en fábrica. Colocar sobre columnas y nivelar (0.02)." },
+      { step: "6-8. Techo, panel, gabinete", desc: "Fijar cubierta superior, acoplamiento del panel y gabinete eléctrico cuidando cables expuestos." },
+      { step: "9. Almacén ATC", desc: "Ubicar junto a columna derecha (de frente). No atornillar hasta verificar toda la geometría." },
+      { step: "10-12. Chapado y virutas", desc: "Instalar chapa trasera, chapa frontal de mesa y transportador de virutas en parte inferior izquierda." }
+    ];
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA
+    // =========================================================================
+    const STORAGE_KEYS = {
+      diagChecks: "lymco_diag_checks_v1",
+      pmChecks: "lymco_pm_checks_v1",
+      logs: "lymco_fault_logs_v1"
+    };
+
+    const loadJSON = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const saveJSON = (key, val) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        // Ignorar si almacenamiento restringido
+      }
+    };
+
+    const PARTS_CATALOG = [{"item": 1, "part_no": "A001-0072", "zh_name": "立車組合", "en_name": null, "es_name": "Conjunto general del torno vertical", "subsystem": "General", "manual_page": "P.001", "index_pdf_page": 2, "pdf_page": 6, "plan_image": "planos/pag_006.jpg"}, {"item": 2, "part_no": "DV3000NA-01AF01", "zh_name": "底座組合", "en_name": null, "es_name": "Conjunto de bancada / base", "subsystem": "Base y Mesa (NA)", "manual_page": "P.002", "index_pdf_page": 2, "pdf_page": 7, "plan_image": "planos/pag_007.jpg"}, {"item": 3, "part_no": "DV3000NA01-AA02", "zh_name": "動盤傳動齒輪組", "en_name": "Transmission System", "es_name": "Tren de engranajes de transmisión de mesa rotativa", "subsystem": "Base y Mesa (NA)", "manual_page": "P.003", "index_pdf_page": 2, "pdf_page": 8, "plan_image": "planos/pag_008.jpg"}, {"item": 4, "part_no": "DV3000NA-03AA02", "zh_name": "工作台", "en_name": "Cover", "es_name": "Mesa de trabajo / plato giratorio", "subsystem": "Base y Mesa (NA)", "manual_page": "P.004", "index_pdf_page": 2, "pdf_page": 111, "plan_image": "planos/pag_111.jpg"}, {"item": 5, "part_no": "DV3000NA06-AA02", "zh_name": "耐磨片", "en_name": "Turcite B", "es_name": "Placas antifricción (Turcite-B)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.005", "index_pdf_page": 2, "pdf_page": 112, "plan_image": "planos/pag_112.jpg"}, {"item": 6, "part_no": "DV3000NA04-AA02", "zh_name": "減速齒輪組", "en_name": "Gear Reducer", "es_name": "Conjunto de engranajes reductores", "subsystem": "Base y Mesa (NA)", "manual_page": "P.006", "index_pdf_page": 2, "pdf_page": 9, "plan_image": "planos/pag_009.jpg"}, {"item": 7, "part_no": "DV3000NA11-AA01(螺)", "zh_name": "減速齒輪組", "en_name": "Gear Reducer", "es_name": "Conjunto de engranajes reductores (helicoidal)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.007", "index_pdf_page": 2, "pdf_page": 10, "plan_image": "planos/pag_010.jpg"}, {"item": 8, "part_no": "DV3000NA10-AA01(螺)", "zh_name": "減速齒輪組", "en_name": "Gear Reducer", "es_name": "Conjunto de engranajes reductores (helicoidal)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.008", "index_pdf_page": 2, "pdf_page": 11, "plan_image": "planos/pag_011.jpg"}, {"item": 9, "part_no": "DV3000NA13-AA03", "zh_name": "輪盤煞車", "en_name": "Brake", "es_name": "Freno de mesa / plato rotativo", "subsystem": "Base y Mesa (NA)", "manual_page": "P.009", "index_pdf_page": 2, "pdf_page": 12, "plan_image": "planos/pag_012.jpg"}, {"item": 10, "part_no": "DV3000NA18-AA01", "zh_name": "夾具", "en_name": "Hydrtaulicagular Head", "es_name": "Dispositivo de sujeción / mordaza hidráulica", "subsystem": "Base y Mesa (NA)", "manual_page": "P.010", "index_pdf_page": 2, "pdf_page": 113, "plan_image": "planos/pag_113.jpg"}, {"item": 11, "part_no": "DV3000NA-04AC02", "zh_name": "主軸馬達座", "en_name": "Spindle Motor", "es_name": "Soporte de motor del husillo principal", "subsystem": "Base y Mesa (NA)", "manual_page": "P.011", "index_pdf_page": 2, "pdf_page": 13, "plan_image": "planos/pag_013.jpg"}, {"item": 12, "part_no": "DV3000NA20-AD01", "zh_name": "栓槽軸組", "en_name": "Splined shaft", "es_name": "Conjunto de eje estriado (acanalado)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.012", "index_pdf_page": 2, "pdf_page": 114, "plan_image": "planos/pag_114.jpg"}, {"item": 13, "part_no": "DV3000NA19-AC01", "zh_name": "入力軸", "en_name": "Transmission shaft", "es_name": "Eje de entrada de transmisión", "subsystem": "Base y Mesa (NA)", "manual_page": "P.013", "index_pdf_page": 2, "pdf_page": 115, "plan_image": "planos/pag_115.jpg"}, {"item": 14, "part_no": "DV3000NA21-AD02", "zh_name": "輸出軸", "en_name": "Out Put Shaft", "es_name": "Eje de salida de transmisión", "subsystem": "Base y Mesa (NA)", "manual_page": "P.014", "index_pdf_page": 2, "pdf_page": 116, "plan_image": "planos/pag_116.jpg"}, {"item": 15, "part_no": "DV3000NA20-AC01", "zh_name": "栓槽軸組", "en_name": "Splined shaft", "es_name": "Conjunto de eje estriado (acanalado)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.015", "index_pdf_page": 2, "pdf_page": 117, "plan_image": "planos/pag_117.jpg"}, {"item": 16, "part_no": "DV3000NA09-AA01(螺)", "zh_name": "主動傳動齒輪組", "en_name": "Spindle Transmission System", "es_name": "Conjunto de engranajes de transmisión principal del husillo", "subsystem": "Base y Mesa (NA)", "manual_page": "P.016", "index_pdf_page": 2, "pdf_page": 14, "plan_image": "planos/pag_014.jpg"}, {"item": 17, "part_no": "DV3000NA17-AA01(螺)", "zh_name": "減速齒輪組", "en_name": "Gear Reducer", "es_name": "Conjunto de engranajes reductores (helicoidal)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.017", "index_pdf_page": 2, "pdf_page": 15, "plan_image": "planos/pag_015.jpg"}, {"item": 18, "part_no": "DV3000NA23-AA01", "zh_name": "感應組(轉盤)", "en_name": "Sensor Seat", "es_name": "Conjunto de sensores (mesa giratoria)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.018", "index_pdf_page": 2, "pdf_page": 118, "plan_image": "planos/pag_118.jpg"}, {"item": 19, "part_no": "DV3000NA26-AB02", "zh_name": "環狀磁性尺組立圖", "en_name": "Magnetic rotary encoder", "es_name": "Conjunto de regla / codificador magnético rotativo circular", "subsystem": "Base y Mesa (NA)", "manual_page": "P.019", "index_pdf_page": 2, "pdf_page": 16, "plan_image": "planos/pag_016.jpg"}, {"item": 20, "part_no": "DV3000NA31-AB01", "zh_name": "冷卻系統", "en_name": "Oil cooler unit", "es_name": "Sistema de enfriamiento de aceite (enfriador)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.020", "index_pdf_page": 2, "pdf_page": 17, "plan_image": "planos/pag_017.jpg"}, {"item": 21, "part_no": "DV3000NA35-AA01", "zh_name": "輸油管", "en_name": "Oli In Put Cahle", "es_name": "Tubería de alimentación de aceite", "subsystem": "Base y Mesa (NA)", "manual_page": "P.021", "index_pdf_page": 2, "pdf_page": 119, "plan_image": "planos/pag_119.jpg"}, {"item": 22, "part_no": "DV3000NA36-AA01", "zh_name": "分流塊", "en_name": "Block unit", "es_name": "Bloque distribuidor de flujo", "subsystem": "Base y Mesa (NA)", "manual_page": "P.022", "index_pdf_page": 2, "pdf_page": 120, "plan_image": "planos/pag_120.jpg"}, {"item": 23, "part_no": "DV3000NA37-AA01", "zh_name": "分流塊", "en_name": "Block unit", "es_name": "Bloque distribuidor de flujo", "subsystem": "Base y Mesa (NA)", "manual_page": "P.023", "index_pdf_page": 2, "pdf_page": 121, "plan_image": "planos/pag_121.jpg"}, {"item": 24, "part_no": "DV3000NA12-AC01", "zh_name": "定位齒輪組", "en_name": "Gear Group", "es_name": "Conjunto de engranajes de posicionamiento / indexación", "subsystem": "Base y Mesa (NA)", "manual_page": "P.024", "index_pdf_page": 2, "pdf_page": 18, "plan_image": "planos/pag_018.jpg"}, {"item": 25, "part_no": "DV3000NA-02AF01", "zh_name": "C 軸", "en_name": "Gear Box", "es_name": "Caja de engranajes de eje C", "subsystem": "Base y Mesa (NA)", "manual_page": "P.025", "index_pdf_page": 2, "pdf_page": 19, "plan_image": "planos/pag_019.jpg"}, {"item": 26, "part_no": "DV3000NA41-AA01", "zh_name": "人字齒輪傳動組", "en_name": "Gear", "es_name": "Conjunto de transmisión por engranajes bihelicoidales (espina de pescado)", "subsystem": "Base y Mesa (NA)", "manual_page": "P.026", "index_pdf_page": 2, "pdf_page": 122, "plan_image": "planos/pag_122.jpg"}, {"item": 27, "part_no": "DV3000NB-01AC01", "zh_name": "換刀組合(右)", "en_name": null, "es_name": "Conjunto cambiador de herramientas (lado derecho)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.027", "index_pdf_page": 2, "pdf_page": 20, "plan_image": "planos/pag_020.jpg"}, {"item": 28, "part_no": "DV3000NB17-AA01", "zh_name": "極限開關座", "en_name": "Limit Switch Seat", "es_name": "Soporte de interruptor de límite", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.028", "index_pdf_page": 2, "pdf_page": 123, "plan_image": "planos/pag_123.jpg"}, {"item": 29, "part_no": "DV3000NB17-AC01", "zh_name": "極限開關座", "en_name": "Limit Switch Seat", "es_name": "Soporte de interruptor de límite", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.029", "index_pdf_page": 2, "pdf_page": 124, "plan_image": "planos/pag_124.jpg"}, {"item": 30, "part_no": "DL3008NP-02A", "zh_name": "斜鍥", "en_name": "Gib Unit", "es_name": "Regleta cónica / cuña de ajuste (Gib)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.030", "index_pdf_page": 2, "pdf_page": 125, "plan_image": "planos/pag_125.jpg"}, {"item": 31, "part_no": "DL2705HP-01AA01", "zh_name": "斜鍥", "en_name": "Gib Unit", "es_name": "Regleta cónica / cuña de ajuste (Gib)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.031", "index_pdf_page": 2, "pdf_page": 126, "plan_image": "planos/pag_126.jpg"}, {"item": 32, "part_no": "DV3000NB-04AE01", "zh_name": "刀臂滑座(左右)組合", "en_name": null, "es_name": "Conjunto de carro deslizante del brazo portaherramientas (izq./der.)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.032", "index_pdf_page": 2, "pdf_page": 21, "plan_image": "planos/pag_021.jpg"}, {"item": 33, "part_no": "DV3000NB22-AA01", "zh_name": "固定座", "en_name": "Steady", "es_name": "Soporte fijo / base de apoyo", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.033", "index_pdf_page": 2, "pdf_page": 127, "plan_image": "planos/pag_127.jpg"}, {"item": 34, "part_no": "DV3000NB24-AA01", "zh_name": "極限開關組", "en_name": "Switch System", "es_name": "Conjunto de interruptores de límite", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.034", "index_pdf_page": 2, "pdf_page": 128, "plan_image": "planos/pag_128.jpg"}, {"item": 35, "part_no": "DV3000NB-14AD01", "zh_name": "左刀庫組合", "en_name": null, "es_name": "Conjunto de almacén de herramientas izquierdo", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.035", "index_pdf_page": 2, "pdf_page": 22, "plan_image": "planos/pag_022.jpg"}, {"item": 36, "part_no": "DV3000NB-32AA01", "zh_name": "換刀臂組合", "en_name": null, "es_name": "Conjunto de brazo cambiador de herramientas (ATC)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.036", "index_pdf_page": 2, "pdf_page": 23, "plan_image": "planos/pag_023.jpg"}, {"item": 37, "part_no": "DV3000NB09-AC01", "zh_name": "夾刀臂碰塊組", "en_name": "Dog Assembly", "es_name": "Conjunto de levas / topes de pinza del brazo portaherramientas", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.037", "index_pdf_page": 2, "pdf_page": 129, "plan_image": "planos/pag_129.jpg"}, {"item": 38, "part_no": "DV3000NB09-AB01", "zh_name": "夾刀臂碰塊組", "en_name": "Dog Assembly", "es_name": "Conjunto de levas / topes de pinza del brazo portaherramientas", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.038", "index_pdf_page": 2, "pdf_page": 130, "plan_image": "planos/pag_130.jpg"}, {"item": 39, "part_no": "DV3000NB09-AD01", "zh_name": "夾刀臂碰塊組", "en_name": "Dog Assembly", "es_name": "Conjunto de levas / topes de pinza del brazo portaherramientas", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.039", "index_pdf_page": 3, "pdf_page": 24, "plan_image": "planos/pag_024.jpg"}, {"item": 40, "part_no": "DV3000NB09-AE01", "zh_name": "夾刀臂碰塊組", "en_name": "Dog Assembly", "es_name": "Conjunto de levas / topes de pinza del brazo portaherramientas", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.040", "index_pdf_page": 3, "pdf_page": 25, "plan_image": "planos/pag_025.jpg"}, {"item": 41, "part_no": "DV3000NB-33AA01", "zh_name": "刀臂滑座(前後)組合", "en_name": null, "es_name": "Conjunto de carro deslizante del brazo portaherramientas (avance/retroceso)", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.041", "index_pdf_page": 3, "pdf_page": 77, "plan_image": "planos/pag_077.jpg"}, {"item": 42, "part_no": "DV3000NB23-AA01", "zh_name": "極限開關組", "en_name": "Switch System", "es_name": "Conjunto de interruptores de límite", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.042", "index_pdf_page": 3, "pdf_page": 26, "plan_image": "planos/pag_026.jpg"}, {"item": 43, "part_no": "DV3000NB23-AB01", "zh_name": "極限開關組", "en_name": "Switch System", "es_name": "Conjunto de interruptores de límite", "subsystem": "ATC / Almacén (NB)", "manual_page": "P.043", "index_pdf_page": 3, "pdf_page": 27, "plan_image": "planos/pag_027.jpg"}, {"item": 44, "part_no": "DV3000NC-01AC01", "zh_name": "左立柱組合", "en_name": "Left Column System", "es_name": "Conjunto de columna izquierda", "subsystem": "Columnas (NC)", "manual_page": "P.044", "index_pdf_page": 3, "pdf_page": 78, "plan_image": "planos/pag_078.jpg"}, {"item": 45, "part_no": "DK3005NCB001", "zh_name": "螺帽座", "en_name": "Ball screw nut", "es_name": "Alojamiento de tuerca de husillo de bolas", "subsystem": "Columnas (NC)", "manual_page": "P.045", "index_pdf_page": 3, "pdf_page": 28, "plan_image": "planos/pag_028.jpg"}, {"item": 46, "part_no": "DK3005NCA002", "zh_name": "軸承座(傳動端)", "en_name": "Transmission bearing seat", "es_name": "Alojamiento de rodamientos (lado transmisión)", "subsystem": "Columnas (NC)", "manual_page": "P.046", "index_pdf_page": 3, "pdf_page": 29, "plan_image": "planos/pag_029.jpg"}, {"item": 47, "part_no": "DK3005NC006AB01", "zh_name": "軸承座", "en_name": "Bearing seat", "es_name": "Alojamiento de rodamientos", "subsystem": "Columnas (NC)", "manual_page": "P.047", "index_pdf_page": 3, "pdf_page": 30, "plan_image": "planos/pag_030.jpg"}, {"item": 48, "part_no": "DK3005NHA002", "zh_name": "支撐座", "en_name": "Steady", "es_name": "Soporte de apoyo", "subsystem": "Columnas (NC)", "manual_page": "P.048", "index_pdf_page": 3, "pdf_page": 31, "plan_image": "planos/pag_031.jpg"}, {"item": 49, "part_no": "DK3005NC-10AA01", "zh_name": "聯軸器組", "en_name": "Couplings", "es_name": "Conjunto de acoplamiento", "subsystem": "Columnas (NC)", "manual_page": "P.049", "index_pdf_page": 3, "pdf_page": 32, "plan_image": "planos/pag_032.jpg"}, {"item": 50, "part_no": "DV3000NC-02AD01", "zh_name": "右立柱組合", "en_name": "Right Column System", "es_name": "Conjunto de columna derecha", "subsystem": "Columnas (NC)", "manual_page": "P.050", "index_pdf_page": 3, "pdf_page": 79, "plan_image": "planos/pag_079.jpg"}, {"item": 51, "part_no": "DK3005NCA002", "zh_name": "軸承座(傳動端)", "en_name": "Transmission bearing seat", "es_name": "Alojamiento de rodamientos (lado transmisión)", "subsystem": "Columnas (NC)", "manual_page": "P.051", "index_pdf_page": 3, "pdf_page": 33, "plan_image": "planos/pag_033.jpg"}, {"item": 52, "part_no": "DK3005NC006AB01", "zh_name": "軸承座", "en_name": "Bearing seat", "es_name": "Alojamiento de rodamientos", "subsystem": "Columnas (NC)", "manual_page": "P.052", "index_pdf_page": 3, "pdf_page": 34, "plan_image": "planos/pag_034.jpg"}, {"item": 53, "part_no": "DK3005NCB001", "zh_name": "螺帽座", "en_name": "Ball screw nut", "es_name": "Alojamiento de tuerca de husillo de bolas", "subsystem": "Columnas (NC)", "manual_page": "P.053", "index_pdf_page": 3, "pdf_page": 35, "plan_image": "planos/pag_035.jpg"}, {"item": 54, "part_no": "DK3005NHA002", "zh_name": "支撐座", "en_name": "Steady", "es_name": "Soporte de apoyo", "subsystem": "Columnas (NC)", "manual_page": "P.054", "index_pdf_page": 3, "pdf_page": 36, "plan_image": "planos/pag_036.jpg"}, {"item": 55, "part_no": "DV3000NC04-AA01", "zh_name": "軸承座", "en_name": "Bearing seat", "es_name": "Alojamiento de rodamientos", "subsystem": "Columnas (NC)", "manual_page": "P.055", "index_pdf_page": 3, "pdf_page": 37, "plan_image": "planos/pag_037.jpg"}, {"item": 56, "part_no": "DV3000NC02-AA01", "zh_name": "支撐座", "en_name": "Steady", "es_name": "Soporte de apoyo", "subsystem": "Columnas (NC)", "manual_page": "P.056", "index_pdf_page": 3, "pdf_page": 38, "plan_image": "planos/pag_038.jpg"}, {"item": 57, "part_no": "DV3000NC06-AA01", "zh_name": "軸承座", "en_name": "Bearing Base", "es_name": "Base / alojamiento de rodamientos", "subsystem": "Columnas (NC)", "manual_page": "P.057", "index_pdf_page": 3, "pdf_page": 39, "plan_image": "planos/pag_039.jpg"}, {"item": 58, "part_no": "DL3006NC02-AA01", "zh_name": "軸承座組", "en_name": "Bearing Steady", "es_name": "Conjunto de soporte y alojamiento de rodamientos", "subsystem": "Columnas (NC)", "manual_page": "P.058", "index_pdf_page": 3, "pdf_page": 40, "plan_image": "planos/pag_040.jpg"}, {"item": 59, "part_no": "DV3000NB18-AC01", "zh_name": "微動開關", "en_name": "Limit Switch", "es_name": "Microinterruptor de límite", "subsystem": "Columnas (NC)", "manual_page": "P.059", "index_pdf_page": 3, "pdf_page": 41, "plan_image": "planos/pag_041.jpg"}, {"item": 60, "part_no": "DK3005NC-10AA01", "zh_name": "聯軸器組", "en_name": "Couplings", "es_name": "Conjunto de acoplamiento", "subsystem": "Columnas (NC)", "manual_page": "P.060", "index_pdf_page": 3, "pdf_page": 42, "plan_image": "planos/pag_042.jpg"}, {"item": 61, "part_no": "DK3005NC007AA01", "zh_name": "電器箱", "en_name": "Electric box", "es_name": "Caja eléctrica", "subsystem": "Columnas (NC)", "manual_page": "P.061", "index_pdf_page": 3, "pdf_page": 43, "plan_image": "planos/pag_043.jpg"}, {"item": 62, "part_no": "DV3000ND-01AD01", "zh_name": "主軸頭組合", "en_name": "Spindle Box System", "es_name": "Conjunto del cabezal del husillo", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.062", "index_pdf_page": 3, "pdf_page": 80, "plan_image": "planos/pag_080.jpg"}, {"item": 63, "part_no": "DV3000ND03-AB01", "zh_name": "螺桿支撐架", "en_name": "Ball Screw Support Seat", "es_name": "Soporte de husillo de bolas", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.063", "index_pdf_page": 3, "pdf_page": 44, "plan_image": "planos/pag_044.jpg"}, {"item": 64, "part_no": "DV3000ND19-AA01", "zh_name": "近接開關組", "en_name": "Proximity Switch System", "es_name": "Conjunto de sensores de proximidad", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.064", "index_pdf_page": 3, "pdf_page": 45, "plan_image": "planos/pag_045.jpg"}, {"item": 65, "part_no": "DV3000ND18-AB02", "zh_name": "軸承座", "en_name": "Bearing Bracket", "es_name": "Soporte / ménsula de rodamientos", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.065", "index_pdf_page": 3, "pdf_page": 46, "plan_image": "planos/pag_046.jpg"}, {"item": 66, "part_no": "DV3000ND17-AC02", "zh_name": "軸承座", "en_name": "Bearing Steady", "es_name": "Soporte fijo de rodamientos", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.066", "index_pdf_page": 3, "pdf_page": 47, "plan_image": "planos/pag_047.jpg"}, {"item": 67, "part_no": "DV3000ND-02AD01", "zh_name": "馬達傳動組", "en_name": "Motor Transmission Set", "es_name": "Conjunto de transmisión de motor", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.067", "index_pdf_page": 3, "pdf_page": 81, "plan_image": "planos/pag_081.jpg"}, {"item": 68, "part_no": "DK3509ND10-AA01", "zh_name": "油壓缸固定套", "en_name": "Hydraulic cylinder pocket", "es_name": "Camisa de fijación del cilindro hidráulico", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.068", "index_pdf_page": 3, "pdf_page": 48, "plan_image": "planos/pag_048.jpg"}, {"item": 69, "part_no": "DV3000ND02-AE01", "zh_name": "馬達組", "en_name": "Motor System", "es_name": "Conjunto de motor", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.069", "index_pdf_page": 3, "pdf_page": 49, "plan_image": "planos/pag_049.jpg"}, {"item": 70, "part_no": "DV3000ND02-AD01", "zh_name": "電磁閥組", "en_name": "Solenoid Valve", "es_name": "Conjunto de electroválvulas", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.070", "index_pdf_page": 3, "pdf_page": 50, "plan_image": "planos/pag_050.jpg"}, {"item": 71, "part_no": "DV3000ND-26AC01", "zh_name": "傳動齒輪組", "en_name": "Transmission System", "es_name": "Conjunto de engranajes de transmisión", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.071", "index_pdf_page": 3, "pdf_page": 51, "plan_image": "planos/pag_051.jpg"}, {"item": 72, "part_no": "DV3000ND-27AC01", "zh_name": "栓槽軸組", "en_name": "Splined shaft group", "es_name": "Conjunto de eje estriado (acanalado)", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.072", "index_pdf_page": 3, "pdf_page": 52, "plan_image": "planos/pag_052.jpg"}, {"item": 73, "part_no": "DV3000ND-27AF01", "zh_name": "栓槽軸組", "en_name": "Splined shaft group", "es_name": "Conjunto de eje estriado (acanalado)", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.073", "index_pdf_page": 3, "pdf_page": 53, "plan_image": "planos/pag_053.jpg"}, {"item": 74, "part_no": "DV3000ND05-AB01", "zh_name": "拉拴組", "en_name": "Pull Plog System", "es_name": "Conjunto de barra de tiro / tirante de sujeción", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.074", "index_pdf_page": 3, "pdf_page": 54, "plan_image": "planos/pag_054.jpg"}, {"item": 75, "part_no": "DV3000ND06-AA01", "zh_name": "疊型螺絲", "en_name": "Screw", "es_name": "Tornillo escalonado", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.075", "index_pdf_page": 3, "pdf_page": 55, "plan_image": "planos/pag_055.jpg"}, {"item": 76, "part_no": "DV3000ND01-AC02", "zh_name": "軸承座", "en_name": "Bearing Seat", "es_name": "Alojamiento de rodamientos", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.076", "index_pdf_page": 3, "pdf_page": 56, "plan_image": "planos/pag_056.jpg"}, {"item": 77, "part_no": "DV3000ND15-AB01", "zh_name": "防塵蓋", "en_name": "Cover", "es_name": "Cubierta guardapolvo", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.077", "index_pdf_page": 3, "pdf_page": 57, "plan_image": "planos/pag_057.jpg"}, {"item": 78, "part_no": "DV3000ND-25AD01", "zh_name": "橫銑頭倉組合", "en_name": "Head", "es_name": "Conjunto de almacén de cabezal de fresado horizontal", "subsystem": "Cabezal Husillo (ND)", "manual_page": "P.078", "index_pdf_page": 4, "pdf_page": 58, "plan_image": "planos/pag_058.jpg"}, {"item": 79, "part_no": "DB50-350-25(A001 專用)", "zh_name": "內徑車刀組", "en_name": "Head", "es_name": "Conjunto portaherramientas de torneado interior (dedicado A001)", "subsystem": "Herramental", "manual_page": "P.079", "index_pdf_page": 4, "pdf_page": 82, "plan_image": "planos/pag_082.jpg"}, {"item": 80, "part_no": "DT50-161-32(A001 專用)", "zh_name": "外徑車刀組", "en_name": "Head", "es_name": "Conjunto portaherramientas de torneado exterior (dedicado A001)", "subsystem": "Herramental", "manual_page": "P.080", "index_pdf_page": 4, "pdf_page": 59, "plan_image": "planos/pag_059.jpg"}, {"item": 81, "part_no": "DV3000NE-01AB01", "zh_name": "外罩組合", "en_name": "Cover", "es_name": "Conjunto de carenado / cubierta exterior", "subsystem": "Carenado / Medición (NE)", "manual_page": "P.081", "index_pdf_page": 4, "pdf_page": 60, "plan_image": "planos/pag_060.jpg"}, {"item": 82, "part_no": "DV3000NE-06AA01", "zh_name": "工件量測盒", "en_name": "Measuring Box", "es_name": "Caja de medición / palpado de pieza", "subsystem": "Carenado / Medición (NE)", "manual_page": "P.082", "index_pdf_page": 4, "pdf_page": 83, "plan_image": "planos/pag_083.jpg"}, {"item": 83, "part_no": "DV3000NF-01AC01", "zh_name": "橫樑組合", "en_name": "Crossrail System", "es_name": "Conjunto de traviesa móvil (Crossrail)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.083", "index_pdf_page": 4, "pdf_page": 61, "plan_image": "planos/pag_061.jpg"}, {"item": 84, "part_no": "DV3000NF04-AA01", "zh_name": "軸承座(傳動端)", "en_name": "Transmission earing seat", "es_name": "Alojamiento de rodamientos (lado transmisión)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.084", "index_pdf_page": 4, "pdf_page": 84, "plan_image": "planos/pag_084.jpg"}, {"item": 85, "part_no": "DK3005NFA009", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.085", "index_pdf_page": 4, "pdf_page": 85, "plan_image": "planos/pag_085.jpg"}, {"item": 86, "part_no": "DK3005NFA011", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.086", "index_pdf_page": 4, "pdf_page": 86, "plan_image": "planos/pag_086.jpg"}, {"item": 87, "part_no": "DK3005NFA002", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.087", "index_pdf_page": 4, "pdf_page": 87, "plan_image": "planos/pag_087.jpg"}, {"item": 88, "part_no": "DK3005NFA008", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.088", "index_pdf_page": 4, "pdf_page": 88, "plan_image": "planos/pag_088.jpg"}, {"item": 89, "part_no": "DK3005NFA010", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.089", "index_pdf_page": 4, "pdf_page": 89, "plan_image": "planos/pag_089.jpg"}, {"item": 90, "part_no": "DK3005NFA003", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.090", "index_pdf_page": 4, "pdf_page": 90, "plan_image": "planos/pag_090.jpg"}, {"item": 91, "part_no": "DV3000NF06-AB02", "zh_name": "橫樑煞車", "en_name": "Crossrail Brake", "es_name": "Freno de la traviesa móvil (Crossrail)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.091", "index_pdf_page": 4, "pdf_page": 62, "plan_image": "planos/pag_062.jpg"}, {"item": 92, "part_no": "DV3000NF13-AA02", "zh_name": "橫樑", "en_name": "Crossrail System", "es_name": "Traviesa móvil (Crossrail)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.092", "index_pdf_page": 4, "pdf_page": 91, "plan_image": "planos/pag_091.jpg"}, {"item": 93, "part_no": "DV3000NB19-AA01", "zh_name": "微動開關", "en_name": "Limit Switch", "es_name": "Microinterruptor de límite", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.093", "index_pdf_page": 4, "pdf_page": 92, "plan_image": "planos/pag_092.jpg"}, {"item": 94, "part_no": "DV3000NB21-AA01", "zh_name": "微動開關", "en_name": "Limit Switch", "es_name": "Microinterruptor de límite", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.094", "index_pdf_page": 4, "pdf_page": 93, "plan_image": "planos/pag_093.jpg"}, {"item": 95, "part_no": "DV3000NF12-AB01", "zh_name": "碰塊固定座", "en_name": "Dog seat", "es_name": "Soporte de fijación de leva / tope (dog)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.095", "index_pdf_page": 4, "pdf_page": 94, "plan_image": "planos/pag_094.jpg"}, {"item": 96, "part_no": "DV3000NF14-AB01", "zh_name": "碰塊固定座", "en_name": "Dog seat", "es_name": "Soporte de fijación de leva / tope (dog)", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.096", "index_pdf_page": 4, "pdf_page": 95, "plan_image": "planos/pag_095.jpg"}, {"item": 97, "part_no": "DV3000NF04-AB01", "zh_name": "軸承座", "en_name": "Bearing seat", "es_name": "Alojamiento de rodamientos", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.097", "index_pdf_page": 4, "pdf_page": 96, "plan_image": "planos/pag_096.jpg"}, {"item": 98, "part_no": "DV3000NF16-AB01", "zh_name": "動樑剎車", "en_name": "Break", "es_name": "Freno de traviesa móvil", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.098", "index_pdf_page": 4, "pdf_page": 97, "plan_image": "planos/pag_097.jpg"}, {"item": 99, "part_no": "DV3000NF16-AA01", "zh_name": "動樑剎車", "en_name": "Break", "es_name": "Freno de traviesa móvil", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.099", "index_pdf_page": 4, "pdf_page": 98, "plan_image": "planos/pag_098.jpg"}, {"item": 100, "part_no": "DV3000NF-16AD01", "zh_name": "刀長量測", "en_name": "Contact Tool setting Probe", "es_name": "Sonda de medición de longitud de herramienta por contacto", "subsystem": "Traviesa / Crossrail (NF)", "manual_page": "P.100", "index_pdf_page": 4, "pdf_page": 63, "plan_image": "planos/pag_063.jpg"}, {"item": 101, "part_no": "DV3000NG-01AF01", "zh_name": "銑頭座單元(右)", "en_name": "Miller Seat", "es_name": "Unidad de asiento portacabezal de fresado (derecho)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.101", "index_pdf_page": 4, "pdf_page": 64, "plan_image": "planos/pag_064.jpg"}, {"item": 102, "part_no": "DV3000NG06-AB02", "zh_name": "承板組", "en_name": "Bear Board System", "es_name": "Conjunto de placa soporte", "subsystem": "Carro Derecho (NG)", "manual_page": "P.102", "index_pdf_page": 4, "pdf_page": 99, "plan_image": "planos/pag_099.jpg"}, {"item": 103, "part_no": "DV3000NG11-AA01", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.103", "index_pdf_page": 4, "pdf_page": 100, "plan_image": "planos/pag_100.jpg"}, {"item": 104, "part_no": "DV3000NG10-AA01", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.104", "index_pdf_page": 4, "pdf_page": 101, "plan_image": "planos/pag_101.jpg"}, {"item": 105, "part_no": "DV3000NG05-AC01", "zh_name": "螺桿固定座", "en_name": "Ball Screw Support Seat", "es_name": "Soporte de fijación de husillo de bolas", "subsystem": "Carro Derecho (NG)", "manual_page": "P.105", "index_pdf_page": 4, "pdf_page": 102, "plan_image": "planos/pag_102.jpg"}, {"item": 106, "part_no": "DV3000NG05-AD01", "zh_name": "螺桿固定座", "en_name": "Ball Screw Support Seat", "es_name": "Soporte de fijación de husillo de bolas", "subsystem": "Carro Derecho (NG)", "manual_page": "P.106", "index_pdf_page": 4, "pdf_page": 103, "plan_image": "planos/pag_103.jpg"}, {"item": 107, "part_no": "DV3000NG04-AA01", "zh_name": "微動開關組", "en_name": "Limit Switch System", "es_name": "Conjunto de microinterruptores de límite", "subsystem": "Carro Derecho (NG)", "manual_page": "P.107", "index_pdf_page": 4, "pdf_page": 104, "plan_image": "planos/pag_104.jpg"}, {"item": 108, "part_no": "DV3000NG03-AA01", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.108", "index_pdf_page": 4, "pdf_page": 105, "plan_image": "planos/pag_105.jpg"}, {"item": 109, "part_no": "DV3000NG03-AB01", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.109", "index_pdf_page": 4, "pdf_page": 106, "plan_image": "planos/pag_106.jpg"}, {"item": 110, "part_no": "DV3000NG09-AB01", "zh_name": "馬達座", "en_name": "Motor Steady", "es_name": "Soporte de motor", "subsystem": "Carro Derecho (NG)", "manual_page": "P.110", "index_pdf_page": 4, "pdf_page": 65, "plan_image": "planos/pag_065.jpg"}, {"item": 111, "part_no": "DV3000NG16-AA01", "zh_name": "斜鍥組", "en_name": "Oblique blockroup", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.111", "index_pdf_page": 4, "pdf_page": 107, "plan_image": "planos/pag_107.jpg"}, {"item": 112, "part_no": "DV3000NG15-AA01", "zh_name": "斜鍥組", "en_name": "Gib unit", "es_name": "Conjunto de regleta cónica / cuña (Gib)", "subsystem": "Carro Derecho (NG)", "manual_page": "P.112", "index_pdf_page": 4, "pdf_page": 108, "plan_image": "planos/pag_108.jpg"}, {"item": 113, "part_no": "DV3000NG-17AC01", "zh_name": "集油槽", "en_name": "Trough", "es_name": "Bandeja / canaleta colectora de aceite", "subsystem": "Carro Derecho (NG)", "manual_page": "P.113", "index_pdf_page": 4, "pdf_page": 66, "plan_image": "planos/pag_066.jpg"}, {"item": 114, "part_no": "DV3000NH-01AF01", "zh_name": "頂蓋及橫樑配重單元", "en_name": "Top cover system", "es_name": "Unidad de cubierta superior y contrapeso de traviesa", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.114", "index_pdf_page": 4, "pdf_page": 67, "plan_image": "planos/pag_067.jpg"}, {"item": 115, "part_no": "DV3000NH01-AA01", "zh_name": "鏈惰輪軸", "en_name": "Idle wheel shaft", "es_name": "Eje de rueda loca / piñón de cadena", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.115", "index_pdf_page": 4, "pdf_page": 109, "plan_image": "planos/pag_109.jpg"}, {"item": 116, "part_no": "DV3000NH02-AA02", "zh_name": "伺服馬達", "en_name": "Servo Motor", "es_name": "Servomotor", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.116", "index_pdf_page": 4, "pdf_page": 110, "plan_image": "planos/pag_110.jpg"}, {"item": 117, "part_no": "DK3005NH-03AA01", "zh_name": "軸承座", "en_name": "Steady", "es_name": "Alojamiento de rodamientos / soporte", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.117", "index_pdf_page": 5, "pdf_page": 68, "plan_image": "planos/pag_068.jpg"}, {"item": 118, "part_no": "DK3005NH-01AF01", "zh_name": "動樑馬達組", "en_name": "Top cover system", "es_name": "Conjunto de motor de elevación de traviesa móvil", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.118", "index_pdf_page": 5, "pdf_page": 69, "plan_image": "planos/pag_069.jpg"}, {"item": 119, "part_no": "DK3004NH01-AA01", "zh_name": "調整螺絲組", "en_name": "Screw Stoppers", "es_name": "Conjunto de tornillos de ajuste / tope", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.119", "index_pdf_page": 5, "pdf_page": 70, "plan_image": "planos/pag_070.jpg"}, {"item": 120, "part_no": "DK3005NHB001", "zh_name": "聯軸器", "en_name": "Coupling", "es_name": "Acoplamiento", "subsystem": "Techo y Contrapeso (NH)", "manual_page": "P.120", "index_pdf_page": 5, "pdf_page": 71, "plan_image": "planos/pag_071.jpg"}, {"item": 121, "part_no": "DV3000NL-01AA01", "zh_name": "捲屑車組合", "en_name": "Conveyou System", "es_name": "Conjunto de transportador / carro de virutas", "subsystem": "Extractor de Virutas (NL)", "manual_page": "P.121", "index_pdf_page": 5, "pdf_page": 72, "plan_image": "planos/pag_072.jpg"}, {"item": 122, "part_no": "DV3000NN-01AB01", "zh_name": "電控箱", "en_name": "Electric box", "es_name": "Gabinete de control eléctrico", "subsystem": "Eléctrico y Operación (NN)", "manual_page": "P.122", "index_pdf_page": 5, "pdf_page": 74, "plan_image": "planos/pag_074.jpg"}, {"item": 123, "part_no": "DV3000NN-03AB02", "zh_name": "電氣箱", "en_name": "Electric box", "es_name": "Gabinete eléctrico", "subsystem": "Eléctrico y Operación (NN)", "manual_page": "P.123", "index_pdf_page": 5, "pdf_page": 75, "plan_image": "planos/pag_075.jpg"}, {"item": 124, "part_no": "DV3000NN-09AD01", "zh_name": "操作箱組", "en_name": "Operation Box System", "es_name": "Conjunto de consola / caja de operación", "subsystem": "Eléctrico y Operación (NN)", "manual_page": "P.124", "index_pdf_page": 5, "pdf_page": 76, "plan_image": "planos/pag_076.jpg"}, {"item": 125, "part_no": "DV3000NN-04AC01", "zh_name": "操作箱", "en_name": "Operating Box", "es_name": "Consola / caja de operación", "subsystem": "Eléctrico y Operación (NN)", "manual_page": "P.125", "index_pdf_page": 5, "pdf_page": 73, "plan_image": "planos/pag_073.jpg"}];
+
+    let state = {
+      activeTab: "diag",
+      diagCategory: "Todas",
+      diagQuery: "",
+      partsSubsystem: "Todos",
+      partsQuery: "",
+      oilView: "points",
+      oilQuery: "",
+      pmPeriod: "daily",
+      wsView: "log",
+      diagChecks: loadJSON(STORAGE_KEYS.diagChecks, {}),
+      pmChecks: loadJSON(STORAGE_KEYS.pmChecks, {}),
+      logs: loadJSON(STORAGE_KEYS.logs, [])
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN DE TABS
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
+      });
+    });
+
+    // =========================================================================
+    // TAB 1: DIAGNÓSTICO
+    // =========================================================================
+    const diagCategoriesEl = document.getElementById("diagCategories");
+    const faultListEl = document.getElementById("faultList");
+    const diagCountEl = document.getElementById("diagCount");
+    const diagSearchEl = document.getElementById("diagSearch");
+    const diagClearEl = document.getElementById("diagClear");
+
+    const categories = ["Todas", ...new Set(FAULT_GUIDES.map((f) => f.category))];
+
+    function renderDiagCategories() {
+      diagCategoriesEl.innerHTML = categories
+        .map((cat) => `<button class="chip ${state.diagCategory === cat ? "active" : ""}" data-cat="${cat}" type="button">${cat}</button>`)
+        .join("");
+
+      diagCategoriesEl.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.diagCategory = chip.dataset.cat;
+          renderDiagCategories();
+          renderFaultList();
+        });
+      });
+    }
+
+    function renderFaultList() {
+      const q = state.diagQuery.trim().toLowerCase();
+      const filtered = FAULT_GUIDES.filter((f) => {
+        const matchCat = state.diagCategory === "Todas" || f.category === state.diagCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        const haystack = [f.title, f.desc, f.category, f.ref, ...f.specs, ...f.steps].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      diagCountEl.textContent = `${filtered.length} guía${filtered.length === 1 ? "" : "s"}`;
+
+      if (!filtered.length) {
+        faultListEl.innerHTML = `<div class="empty-state">No se encontraron síntomas para "<strong>${escapeHtml(state.diagQuery)}</strong>". Prueba con términos como <em>presión</em>, <em>ATC</em>, <em>husillo</em>, <em>alarma</em> o <em>0.04</em>.</div>`;
+        return;
+      }
+
+      faultListEl.innerHTML = filtered.map((f) => {
+        const checkedCount = f.steps.filter((_, i) => state.diagChecks[`${f.id}:${i}`]).length;
+        return `
+          <button class="fault-card" data-fault-id="${f.id}" type="button">
+            <div class="fault-card-top">
+              <span class="badge badge-${f.severity}">${f.category} · ${f.severityLabel}</span>
+              <span class="fault-ref">${f.ref}</span>
+            </div>
+            <h3 class="fault-title">${f.title}</h3>
+            <p class="fault-desc">${f.desc}</p>
+            ${checkedCount > 0 ? `<div style="margin-top:8px; font-size:11.5px; color:var(--accent); font-weight:600;">✓ ${checkedCount}/${f.steps.length} pasos verificados</div>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      faultListEl.querySelectorAll(".fault-card").forEach((card) => {
+        card.addEventListener("click", () => openFaultSheet(card.dataset.faultId));
+      });
+    }
+
+    diagSearchEl.addEventListener("input", (e) => {
+      state.diagQuery = e.target.value;
+      diagClearEl.classList.toggle("visible", state.diagQuery.length > 0);
+      renderFaultList();
+    });
+
+    diagClearEl.addEventListener("click", () => {
+      state.diagQuery = "";
+      diagSearchEl.value = "";
+      diagClearEl.classList.remove("visible");
+      renderFaultList();
+    });
+
+    // =========================================================================
+    // MODAL SHEET (DETALLE DE FALLA Y LOTO)
+    // =========================================================================
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const sheetTitle = document.getElementById("sheetTitle");
+    const sheetBadges = document.getElementById("sheetBadges");
+    const sheetBody = document.getElementById("sheetBody");
+
+    function closeSheet() {
+      sheetBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("sheetClose").addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+
+    function openFaultSheet(faultId) {
+      const f = FAULT_GUIDES.find((item) => item.id === faultId);
+      if (!f) return;
+
+      sheetBadges.innerHTML = `<span class="badge badge-${f.severity}">${f.category}</span> <span class="fault-ref" style="margin-left:6px;">${f.ref}</span>`;
+      sheetTitle.textContent = f.title;
+
+      const renderBody = () => {
+        const specsHtml = f.specs.map((s) => `<li>${s}</li>`).join("");
+        const stepsHtml = f.steps.map((step, idx) => {
+          const key = `${f.id}:${idx}`;
+          const checked = !!state.diagChecks[key];
+          return `
+            <label class="step-item ${checked ? "checked" : ""}">
+              <input type="checkbox" data-step-key="${key}" ${checked ? "checked" : ""} />
+              <span class="step-text">${idx + 1}. ${step}</span>
+            </label>
+          `;
+        }).join("");
+
+        sheetBody.innerHTML = `
+          <div class="alert-box alert-${f.alertType}">
+            <strong>Atención:</strong> ${f.alertText}
+          </div>
+
+          <div class="section-title"><span>Parámetros de referencia</span></div>
+          <ul style="margin:0 0 14px; padding-left:18px; color:var(--text-muted); font-size:13px;">
+            ${specsHtml}
+          </ul>
+
+          <div class="section-title">
+            <span>Pasos de inspección</span>
+            <button class="btn btn-sm" id="resetFaultChecks" type="button">Limpiar marcas</button>
+          </div>
+          <div class="step-list">${stepsHtml}</div>
+
+          <div class="alert-box alert-info" style="margin-bottom:14px;">
+            <strong>Si persiste:</strong> ${f.escalation}
+          </div>
+
+          <button class="btn btn-primary btn-block" id="logFromFaultBtn" type="button">
+            + Registrar hallazgo en Bitácora
+          </button>
+        `;
+
+        sheetBody.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const k = cb.dataset.stepKey;
+            if (cb.checked) state.diagChecks[k] = true;
+            else delete state.diagChecks[k];
+            saveJSON(STORAGE_KEYS.diagChecks, state.diagChecks);
+            cb.closest(".step-item").classList.toggle("checked", cb.checked);
+            renderFaultList();
+          });
+        });
+
+        document.getElementById("resetFaultChecks").addEventListener("click", () => {
+          f.steps.forEach((_, idx) => delete state.diagChecks[`${f.id}:${idx}`]);
+          saveJSON(STORAGE_KEYS.diagChecks, state.diagChecks);
+          renderBody();
+          renderFaultList();
+        });
+
+        document.getElementById("logFromFaultBtn").addEventListener("click", () => {
+          closeSheet();
+          switchTab("workshop");
+          state.wsView = "log";
+          renderWorkshop();
+          const titleInput = document.getElementById("logTitleInput");
+          if (titleInput) {
+            titleInput.value = f.title;
+            document.getElementById("logCatInput").value = f.category;
+            document.getElementById("logNoteInput").focus();
+          }
+        });
+      };
+
+      renderBody();
+      sheetBackdrop.classList.add("open");
+    }
+
+    document.getElementById("openLotoBtn").addEventListener("click", () => {
+      sheetBadges.innerHTML = `<span class="badge badge-danger">Seguridad obligatoria</span> <span class="fault-ref" style="margin-left:6px;">Sección 1 (C-2 a C-5)</span>`;
+      sheetTitle.textContent = "Protocolo de Seguridad y Bloqueo (LOTO)";
+      sheetBody.innerHTML = `
+        <div class="alert-box alert-danger">
+          <strong>Emergencia (C-5):</strong> En caso de accidente, presionar el botón de emergencia inmediatamente y llamar a la ambulancia. Si mano o pierna queda atrapada durante un desplazamiento, girar en dirección opuesta para liberar.
+        </div>
+        <div class="section-title"><span>Reglas críticas antes de intervenir</span></div>
+        <div class="step-list">
+          <div class="step-item"><span class="step-text"><strong>1. POWER OFF:</strong> Apagar el disyuntor principal cuando no se requiera energía y colocar letrero <em>"UNDER INSPECTION"</em>.</span></div>
+          <div class="step-item"><span class="step-text"><strong>2. Bloqueo D4NL-1DFA-B SAFETY:</strong> Se abre girando la llave (destornillador) en sentido horario (CW). Usar candado/etiqueta personal si no es bloqueo integrado.</span></div>
+          <div class="step-item"><span class="step-text"><strong>3. EPI y vestimenta:</strong> Área seca, calzado y guantes aislados de goma. Sin anillos, relojes, collares ni gafas metálicas.</span></div>
+          <div class="step-item"><span class="step-text"><strong>4. Prohibiciones:</strong> No puentear fusibles/disyuntores, no alterar protecciones de sobrecarga, no mover ni modificar límites de carrera, proximidad ni interlocks.</span></div>
+          <div class="step-item"><span class="step-text"><strong>5. Cubiertas y entrega:</strong> No operar si se retiraron cubiertas o guardapolvos. Al terminar, retirar etiquetas y devolver control al operador.</span></div>
+        </div>
+      `;
+      sheetBackdrop.classList.add("open");
+    });
+
+    // =========================================================================
+    // TAB 2: FLUIDOS Y ACEITES
+    // =========================================================================
+    const oilsContentEl = document.getElementById("oilsContent");
+    const oilSearchEl = document.getElementById("oilSearch");
+    const oilClearEl = document.getElementById("oilClear");
+
+    document.querySelectorAll("[data-oil-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.oilView = btn.dataset.oilView;
+        document.querySelectorAll("[data-oil-view]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderOils();
+      });
+    });
+
+    oilSearchEl.addEventListener("input", (e) => {
+      state.oilQuery = e.target.value;
+      oilClearEl.classList.toggle("visible", state.oilQuery.length > 0);
+      renderOils();
+    });
+
+    oilClearEl.addEventListener("click", () => {
+      state.oilQuery = "";
+      oilSearchEl.value = "";
+      oilClearEl.classList.remove("visible");
+      renderOils();
+    });
+
+    function renderOils() {
+      const q = state.oilQuery.trim().toLowerCase();
+
+      if (state.oilView === "points") {
+        const filtered = OIL_POINTS.filter((o) => {
+          if (!q) return true;
+          return [o.point, o.spec, o.capacity, o.period, o.change].join(" ").toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          oilsContentEl.innerHTML = `<div class="empty-state">No hay resultados para "${escapeHtml(state.oilQuery)}".</div>`;
+          return;
+        }
+
+        oilsContentEl.innerHTML = filtered.map((o) => `
+          <div class="oil-card">
+            <div class="oil-header">
+              <div class="oil-title">${o.id}. ${o.point}</div>
+              <div class="oil-cap">${o.capacity}</div>
+            </div>
+            <div class="oil-grid">
+              <div class="oil-kv"><span>Revisión</span><strong>${o.period}</strong></div>
+              <div class="oil-kv"><span>Cambio</span><strong>${o.change}</strong></div>
+            </div>
+            <div class="oil-spec">
+              <div style="font-size:11px; color:var(--text-dim); margin-bottom:2px;">Grado / Aceite recomendado</div>
+              ${o.spec}
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Método: ${o.method}</div>
+            </div>
+          </div>
+        `).join("");
+      } else if (state.oilView === "equiv") {
+        const filteredRows = OIL_EQUIV.filter((row) => !q || row.join(" ").toLowerCase().includes(q));
+        oilsContentEl.innerHTML = `
+          <div class="alert-box alert-info">Desliza horizontalmente para ver todas las marcas equivalentes (Tabla C-12).</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Símbolo</th><th>Mobil</th><th>Shell</th><th>Esso</th><th>Caltex</th><th>BP</th><th>Sun</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredRows.map((r) => `<tr><th>${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        oilsContentEl.innerHTML = `
+          <div class="alert-box alert-warn">Valores de referencia del manual (pág. C-13) para selección de aceite de corte.</div>
+          ${CUTTING_OIL_REF.map((c) => `
+            <div class="oil-card">
+              <div class="oil-header">
+                <div class="oil-title">${c.attr}</div>
+                <div class="oil-cap">pH ${c.ph} · ${c.ratio}</div>
+              </div>
+              <div class="oil-spec">${c.desc}</div>
+            </div>
+          `).join("")}
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: CHECKLISTS PM
+    // =========================================================================
+    const pmPeriodsEl = document.getElementById("pmPeriods");
+    const pmChecklistEl = document.getElementById("pmChecklist");
+    const pmProgressLabelEl = document.getElementById("pmProgressLabel");
+    const pmProgressFillEl = document.getElementById("pmProgressFill");
+
+    function renderPmPeriods() {
+      pmPeriodsEl.innerHTML = Object.entries(PM_LISTS)
+        .map(([key, obj]) => `<button class="chip ${state.pmPeriod === key ? "active" : ""}" data-pm="${key}" type="button">${obj.label}</button>`)
+        .join("");
+
+      pmPeriodsEl.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.pmPeriod = chip.dataset.pm;
+          renderPmPeriods();
+          renderPmChecklist();
+        });
+      });
+    }
+
+    function renderPmChecklist() {
+      const list = PM_LISTS[state.pmPeriod];
+      const total = list.items.length;
+      let done = 0;
+
+      pmChecklistEl.innerHTML = list.items.map((text, idx) => {
+        const key = `${state.pmPeriod}:${idx}`;
+        const checked = !!state.pmChecks[key];
+        if (checked) done++;
+        return `
+          <label class="step-item ${checked ? "checked" : ""}">
+            <input type="checkbox" data-pm-key="${key}" ${checked ? "checked" : ""} />
+            <span class="step-text">${idx + 1}. ${text}</span>
+          </label>
+        `;
+      }).join("");
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      pmProgressLabelEl.textContent = `${done} / ${total} completados (${pct}%)`;
+      pmProgressFillEl.style.width = `${pct}%`;
+
+      pmChecklistEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const k = cb.dataset.pmKey;
+          if (cb.checked) state.pmChecks[k] = true;
+          else delete state.pmChecks[k];
+          saveJSON(STORAGE_KEYS.pmChecks, state.pmChecks);
+          renderPmChecklist();
+        });
+      });
+    }
+
+    document.getElementById("pmResetBtn").addEventListener("click", () => {
+      const list = PM_LISTS[state.pmPeriod];
+      list.items.forEach((_, idx) => delete state.pmChecks[`${state.pmPeriod}:${idx}`]);
+      saveJSON(STORAGE_KEYS.pmChecks, state.pmChecks);
+      renderPmChecklist();
+    });
+
+    // =========================================================================
+    // TAB 4: TALLER (BITÁCORA, GEOMETRÍA, MANUALES)
+    // =========================================================================
+    const workshopContentEl = document.getElementById("workshopContent");
+
+    document.querySelectorAll("[data-ws-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.wsView = btn.dataset.wsView;
+        document.querySelectorAll("[data-ws-view]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderWorkshop();
+      });
+    });
+
+    function renderWorkshop() {
+      if (state.wsView === "log") {
+        const logsHtml = state.logs.length
+          ? state.logs.map((entry, idx) => `
+              <div class="log-item">
+                <div class="log-meta">
+                  <span>${entry.category} · ${entry.date}</span>
+                  <button class="btn btn-sm" data-del-log="${idx}" type="button" style="padding:2px 7px; font-size:11px;">Borrar</button>
+                </div>
+                <div style="font-weight:700; font-size:13.5px; margin-bottom:3px;">${escapeHtml(entry.title)}</div>
+                <div style="font-size:12.5px; color:var(--text-muted); white-space:pre-wrap;">${escapeHtml(entry.note)}</div>
+              </div>
+            `).join("")
+          : `<div class="empty-state">Aún no hay registros guardados en este dispositivo.</div>`;
+
+        workshopContentEl.innerHTML = `
+          <form class="log-form" id="logForm">
+            <div style="font-weight:700; font-size:13.5px;">Nuevo registro de falla / intervención</div>
+            <input type="text" id="logTitleInput" placeholder="Síntoma o falla (ej. Alarma lubricación)" required />
+            <select id="logCatInput">
+              <option value="Neumática">Neumática</option>
+              <option value="Lubricación">Lubricación</option>
+              <option value="Husillo">Husillo</option>
+              <option value="ATC">ATC</option>
+              <option value="Eléctrico / Seguridad">Eléctrico / Seguridad</option>
+              <option value="Refrigerante / Hidráulica">Refrigerante / Hidráulica</option>
+              <option value="Geometría / Ejes">Geometría / Ejes</option>
+            </select>
+            <textarea id="logNoteInput" rows="3" placeholder="Mediciones, hallazgos o acciones realizadas..." required></textarea>
+            <button class="btn btn-primary" type="submit">Guardar en bitácora</button>
+          </form>
+
+          <div class="section-title">
+            <span>Historial local (${state.logs.length})</span>
+            ${state.logs.length ? `<button class="btn btn-sm" id="copyLogsBtn" type="button">Copiar reporte</button>` : ""}
+          </div>
+          ${logsHtml}
+        `;
+
+        document.getElementById("logForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = document.getElementById("logTitleInput").value.trim();
+          const category = document.getElementById("logCatInput").value;
+          const note = document.getElementById("logNoteInput").value.trim();
+          if (!title || !note) return;
+
+          state.logs.unshift({
+            title,
+            category,
+            note,
+            date: new Date().toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })
+          });
+          saveJSON(STORAGE_KEYS.logs, state.logs);
+          renderWorkshop();
+        });
+
+        workshopContentEl.querySelectorAll("[data-del-log]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.logs.splice(Number(btn.dataset.delLog), 1);
+            saveJSON(STORAGE_KEYS.logs, state.logs);
+            renderWorkshop();
+          });
+        });
+
+        const copyBtn = document.getElementById("copyLogsBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            const text = state.logs.map((l) => `[${l.date}] (${l.category}) ${l.title}\n${l.note}`).join("\n\n");
+            try {
+              await navigator.clipboard.writeText(text);
+              copyBtn.textContent = "¡Copiado!";
+              setTimeout(() => { copyBtn.textContent = "Copiar reporte"; }, 1500);
+            } catch {
+              copyBtn.textContent = "No disponible";
+            }
+          });
+        }
+      } else if (state.wsView === "geom") {
+        workshopContentEl.innerHTML = `
+          <div class="alert-box alert-warn">
+            <strong>Ensamblaje V2.1:</strong> El paso 5 (Crossrail) no debe realizarse sin capacitación en fábrica. No atornillar el almacén ATC hasta verificar toda la geometría.
+          </div>
+          ${ASSEMBLY_SPECS.map((g) => `
+            <div class="oil-card">
+              <div class="oil-title" style="margin-bottom:5px; color:var(--accent);">${g.step}</div>
+              <div style="font-size:13px; color:var(--text-muted);">${g.desc}</div>
+            </div>
+          `).join("")}
+        `;
+      } else {
+        workshopContentEl.innerHTML = `
+          <div class="section-title"><span>Documentación guardada en el proyecto</span></div>
+          <a class="link-card" href="Lymco_DV3000MT/manuales/Lymco_DV3000MT_Maintenance_Manual.pdf" target="_blank" rel="noopener">
+            <div>
+              <strong>Manual de Mantenimiento (PDF)</strong>
+              <small>Seguridad, rutinas 6.1–6.6, tabla de aceites 6.7, ajuste guías C-14</small>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="link-card" href="Lymco_DV3000MT/manuales/Lymco_DV3000MT_Assembly_Manual_V2.1.pdf" target="_blank" rel="noopener">
+            <div>
+              <strong>Manual de Ensamblaje V2.1 (PDF)</strong>
+              <small>Planos CAD, secuencia pasos 1–12 y tolerancias 0.04 mm</small>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="link-card" href="Lymco_DV3000MT/despiece_lymco_es.md" target="_blank" rel="noopener">
+            <div>
+              <strong>Índice de Despiece Traducido (.md)</strong>
+              <small>125 conjuntos del Parts List 10603V1.2 en español</small>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="link-card" href="Lymco_DV3000MT/referencia_tecnica.md" target="_blank" rel="noopener">
+            <div>
+              <strong>Referencia Técnica Rápida (.md)</strong>
+              <small>Resumen estructurado de ambos manuales</small>
+            </div>
+            <span>↗</span>
+          </a>
+          <div class="alert-box alert-info" id="pwaStatusBox" style="margin-top:10px;">
+            <strong>App Offline (PWA):</strong> <span id="pwaStatusText">Verificando soporte offline...</span>
+            <div style="margin-top:8px;">
+              <button class="btn btn-sm btn-primary" id="prefetchPlansBtn" type="button">Guardar los 125 planos offline (~18 MB)</button>
+            </div>
+          </div>
+        `;
+        updatePwaStatus();
+        const pfBtn = document.getElementById("prefetchPlansBtn");
+        if (pfBtn) {
+          pfBtn.addEventListener("click", prefetchAllPlans);
+        }
+      }
+    }
+
+    // =========================================================================
+    // TAB REPUESTOS / DESPIECE (125 CONJUNTOS)
+    // =========================================================================
+    const partsSubsystemsEl = document.getElementById("partsSubsystems");
+    const partsListEl = document.getElementById("partsList");
+    const partsCountEl = document.getElementById("partsCount");
+    const partsSearchEl = document.getElementById("partsSearch");
+    const partsClearEl = document.getElementById("partsClear");
+
+    const subsystems = ["Todos", ...new Set(PARTS_CATALOG.map((p) => p.subsystem))];
+
+    function renderPartsSubsystems() {
+      partsSubsystemsEl.innerHTML = subsystems
+        .map((sub) => `<button class="chip ${state.partsSubsystem === sub ? "active" : ""}" data-sub="${escapeHtml(sub)}" type="button">${escapeHtml(sub)}</button>`)
+        .join("");
+
+      partsSubsystemsEl.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.partsSubsystem = chip.dataset.sub;
+          renderPartsSubsystems();
+          renderPartsList();
+        });
+      });
+    }
+
+    function renderPartsList() {
+      const q = state.partsQuery.trim().toLowerCase();
+      const filtered = PARTS_CATALOG.filter((item) => {
+        const matchSub = state.partsSubsystem === "Todos" || item.subsystem === state.partsSubsystem;
+        if (!matchSub) return false;
+        if (!q) return true;
+        const hay = [
+          item.part_no,
+          item.es_name,
+          item.zh_name,
+          item.en_name || "",
+          item.subsystem,
+          item.manual_page,
+          item.pdf_page ? `pdf ${item.pdf_page}` : ""
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      partsCountEl.textContent = `${filtered.length} de ${PARTS_CATALOG.length}`;
+
+      if (!filtered.length) {
+        partsListEl.innerHTML = `<div class="empty-state">No se encontraron conjuntos para "<strong>${escapeHtml(state.partsQuery)}</strong>". Prueba con <em>husillo</em>, <em>freno</em>, <em>rodamiento</em>, <em>ATC</em> o un código como <em>DV3000NF</em>.</div>`;
+        return;
+      }
+
+      partsListEl.innerHTML = filtered.map((item) => {
+        const enText = item.en_name ? `<span>EN: ${escapeHtml(item.en_name)}</span>` : "";
+        return `
+          <div class="part-card">
+            <div class="part-top">
+              <span class="part-code">${escapeHtml(item.part_no)}</span>
+              <div class="part-pages">
+                <span class="badge badge-info">Manual ${escapeHtml(item.manual_page)}</span>
+                <span class="badge badge-accent">Pág. ${item.pdf_page}</span>
+              </div>
+            </div>
+            <h3 class="part-title">${item.item}. ${escapeHtml(item.es_name)}</h3>
+            <div class="part-orig">
+              <span>${escapeHtml(item.subsystem)}</span>
+              <span>ZH: ${escapeHtml(item.zh_name)}</span>
+              ${enText}
+            </div>
+            <div class="part-actions">
+              <button class="btn btn-primary btn-sm" data-view-plan="${item.item}" type="button">Ver plano (${item.manual_page})</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" data-copy-part="${escapeHtml(item.part_no)}" type="button">Copiar</button>
+                <button class="btn btn-sm" data-log-part="${item.item}" type="button">+ Bitácora</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      partsListEl.querySelectorAll("[data-view-plan]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = PARTS_CATALOG.find((x) => x.item === Number(btn.dataset.viewPlan));
+          if (item) openPlanViewer(item);
+        });
+      });
+
+      partsListEl.querySelectorAll("[data-copy-part]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.dataset.copyPart;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = "¡Copiado!";
+            setTimeout(() => { btn.textContent = "Copiar"; }, 1200);
+          } catch {
+            btn.textContent = code;
+          }
+        });
+      });
+
+      partsListEl.querySelectorAll("[data-log-part]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = PARTS_CATALOG.find((x) => x.item === Number(btn.dataset.logPart));
+          if (!item) return;
+          switchTab("workshop");
+          state.wsView = "log";
+          document.querySelectorAll("[data-ws-view]").forEach((b) => b.classList.toggle("active", b.dataset.wsView === "log"));
+          renderWorkshop();
+          const titleInput = document.getElementById("logTitleInput");
+          const noteInput = document.getElementById("logNoteInput");
+          if (titleInput && noteInput) {
+            titleInput.value = `${item.part_no} — ${item.es_name}`;
+            noteInput.value = `Referencia Parts List: ${item.manual_page}` + (item.pdf_page ? ` (PDF pág. ${item.pdf_page})` : "") + `
+Observación: `;
+            noteInput.focus();
+          }
+        });
+      });
+    }
+
+    partsSearchEl.addEventListener("input", (e) => {
+      state.partsQuery = e.target.value;
+      partsClearEl.classList.toggle("visible", state.partsQuery.length > 0);
+      renderPartsList();
+    });
+
+    partsClearEl.addEventListener("click", () => {
+      state.partsQuery = "";
+      partsSearchEl.value = "";
+      partsClearEl.classList.remove("visible");
+      renderPartsList();
+    });
+
+    // =========================================================================
+    // PWA / OFFLINE & INSTALACIÓN
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    const installPwaBtn = document.getElementById("installPwaBtn");
+
+    function updatePwaStatus() {
+      const el = document.getElementById("pwaStatusText");
+      if (!el) return;
+      if (window.location.protocol === "file:") {
+        el.textContent = "Abierto en modo archivo local (file://). El catálogo funciona 100% offline; para instalar como app en el celular, sírvela por HTTPS o localhost.";
+        return;
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg && reg.active) {
+            el.textContent = "Service Worker activo. La app y el catálogo están cacheados para uso 100% offline.";
+          } else {
+            el.textContent = "Service Worker registrado; recarga una vez con conexión para completar el caché offline.";
+          }
+        }).catch(() => {
+          el.textContent = "Catálogo integrado offline disponible.";
+        });
+      } else {
+        el.textContent = "Este navegador no soporta Service Worker, pero el catálogo embebido funciona localmente.";
+      }
+    }
+
+    if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(() => updatePwaStatus())
+          .catch(() => updatePwaStatus());
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installPwaBtn.classList.add("visible");
+    });
+
+    installPwaBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installPwaBtn.classList.remove("visible");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPwaBtn.classList.remove("visible");
+    });
+
+    // =========================================================================
+    // VISOR DE PLANOS CON ZOOM TÁCTIL, PANEO Y ROTACIÓN
+    // =========================================================================
+    const planViewerEl = document.getElementById("planViewer");
+    const pvCodeEl = document.getElementById("pvCode");
+    const pvTitleEl = document.getElementById("pvTitle");
+    const pvStageEl = document.getElementById("pvStage");
+    const pvImgEl = document.getElementById("pvImg");
+    const pvLoadingEl = document.getElementById("pvLoading");
+    const pvZoomLabelEl = document.getElementById("pvZoomLabel");
+
+    let pvState = { scale: 1, tx: 0, ty: 0, rot: 0 };
+    let pvGesture = { mode: null, startX: 0, startY: 0, origTx: 0, origTy: 0, startDist: 0, origScale: 1, lastTap: 0 };
+
+    function applyPvTransform() {
+      pvImgEl.style.transform = `translate(${pvState.tx}px, ${pvState.ty}px) scale(${pvState.scale}) rotate(${pvState.rot}deg)`;
+      pvZoomLabelEl.textContent = `${Math.round(pvState.scale * 100)}%`;
+    }
+
+    function resetPvTransform() {
+      pvState.scale = 1;
+      pvState.tx = 0;
+      pvState.ty = 0;
+      applyPvTransform();
+    }
+
+    function openPlanViewer(item) {
+      pvState = { scale: 1, tx: 0, ty: 0, rot: 0 };
+      pvCodeEl.textContent = `${item.part_no} · Manual ${item.manual_page} (PDF p.${item.pdf_page})`;
+      pvTitleEl.textContent = `${item.item}. ${item.es_name}`;
+      pvLoadingEl.style.display = "block";
+      pvImgEl.style.opacity = "0";
+      pvImgEl.onload = () => {
+        pvLoadingEl.style.display = "none";
+        pvImgEl.style.opacity = "1";
+      };
+      pvImgEl.onerror = () => {
+        pvLoadingEl.textContent = `No se pudo cargar ${item.plan_image}`;
+      };
+      pvImgEl.src = item.plan_image;
+      applyPvTransform();
+      planViewerEl.classList.add("open");
+    }
+
+    function closePlanViewer() {
+      planViewerEl.classList.remove("open");
+      pvImgEl.removeAttribute("src");
+    }
+
+    document.getElementById("pvCloseBtn").addEventListener("click", closePlanViewer);
+    document.getElementById("pvZoomIn").addEventListener("click", () => {
+      pvState.scale = Math.min(6, +(pvState.scale * 1.35).toFixed(2));
+      applyPvTransform();
+    });
+    document.getElementById("pvZoomOut").addEventListener("click", () => {
+      pvState.scale = Math.max(0.75, +(pvState.scale / 1.35).toFixed(2));
+      if (pvState.scale <= 1) { pvState.tx = 0; pvState.ty = 0; }
+      applyPvTransform();
+    });
+    document.getElementById("pvReset").addEventListener("click", () => {
+      pvState.rot = 0;
+      resetPvTransform();
+    });
+    document.getElementById("pvRotate").addEventListener("click", () => {
+      pvState.rot = (pvState.rot + 90) % 360;
+      applyPvTransform();
+    });
+
+    // Rueda de mouse para zoom en desktop
+    pvStageEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      pvState.scale = Math.min(6, Math.max(0.75, +(pvState.scale * factor).toFixed(2)));
+      if (pvState.scale <= 1) { pvState.tx = 0; pvState.ty = 0; }
+      applyPvTransform();
+    }, { passive: false });
+
+    // Arrastre con mouse en desktop
+    pvStageEl.addEventListener("mousedown", (e) => {
+      pvGesture.mode = "mouse";
+      pvGesture.startX = e.clientX;
+      pvGesture.startY = e.clientY;
+      pvGesture.origTx = pvState.tx;
+      pvGesture.origTy = pvState.ty;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (pvGesture.mode !== "mouse") return;
+      pvState.tx = pvGesture.origTx + (e.clientX - pvGesture.startX);
+      pvState.ty = pvGesture.origTy + (e.clientY - pvGesture.startY);
+      applyPvTransform();
+    });
+    window.addEventListener("mouseup", () => {
+      if (pvGesture.mode === "mouse") pvGesture.mode = null;
+    });
+
+    // Gestos táctiles (1 dedo pan, 2 dedos pinch-to-zoom, doble toque 1x <-> 2.5x)
+    function touchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    pvStageEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - pvGesture.lastTap < 280) {
+          if (pvState.scale > 1.2) resetPvTransform();
+          else { pvState.scale = 2.5; applyPvTransform(); }
+          pvGesture.lastTap = 0;
+          return;
+        }
+        pvGesture.lastTap = now;
+        pvGesture.mode = "pan";
+        pvGesture.startX = e.touches[0].clientX;
+        pvGesture.startY = e.touches[0].clientY;
+        pvGesture.origTx = pvState.tx;
+        pvGesture.origTy = pvState.ty;
+      } else if (e.touches.length === 2) {
+        pvGesture.mode = "pinch";
+        pvGesture.startDist = touchDist(e.touches[0], e.touches[1]);
+        pvGesture.origScale = pvState.scale;
+      }
+    }, { passive: true });
+
+    pvStageEl.addEventListener("touchmove", (e) => {
+      if (pvGesture.mode === "pan" && e.touches.length === 1) {
+        e.preventDefault();
+        pvState.tx = pvGesture.origTx + (e.touches[0].clientX - pvGesture.startX);
+        pvState.ty = pvGesture.origTy + (e.touches[0].clientY - pvGesture.startY);
+        applyPvTransform();
+      } else if (pvGesture.mode === "pinch" && e.touches.length === 2 && pvGesture.startDist > 0) {
+        e.preventDefault();
+        const ratio = touchDist(e.touches[0], e.touches[1]) / pvGesture.startDist;
+        pvState.scale = Math.min(6, Math.max(0.75, +(pvGesture.origScale * ratio).toFixed(2)));
+        applyPvTransform();
+      }
+    }, { passive: false });
+
+    pvStageEl.addEventListener("touchend", (e) => {
+      if (e.touches.length === 0) pvGesture.mode = null;
+    });
+
+    async function prefetchAllPlans() {
+      const btn = document.getElementById("prefetchPlansBtn");
+      const statusEl = document.getElementById("pwaStatusText");
+      if (window.location.protocol === "file:" || !("caches" in window)) {
+        if (statusEl) statusEl.textContent = "La descarga de caché requiere abrir la app por HTTPS o localhost.";
+        return;
+      }
+      btn.disabled = true;
+      const urls = PARTS_CATALOG.map((p) => `./${p.plan_image}`);
+      let ok = 0;
+      const cache = await caches.open("lymco-dv3000mt-v3");
+      const batchSize = 8;
+      for (let i = 0; i < urls.length; i += batchSize) {
+        const slice = urls.slice(i, i + batchSize);
+        await Promise.all(slice.map(async (u) => {
+          try {
+            const hit = await cache.match(u);
+            if (!hit) {
+              const res = await fetch(u);
+              if (res.ok) await cache.put(u, res);
+            }
+            ok++;
+          } catch {}
+        }));
+        btn.textContent = `Guardando planos: ${ok}/${urls.length}...`;
+      }
+      btn.textContent = `✓ ${ok}/${urls.length} planos guardados offline`;
+      if (statusEl) statusEl.textContent = `Listo: ${ok} planos cacheados en este dispositivo.`;
+    }
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function switchTab(tab) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+      if (btn) btn.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Inicialización
+    renderDiagCategories();
+    renderFaultList();
+    renderPartsSubsystems();
+    renderPartsList();
+    renderOils();
+    renderPmPeriods();
+    renderPmChecklist();
+    renderWorkshop();
+  </script>
+</body>
+</html>
